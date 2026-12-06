@@ -84,6 +84,61 @@ namespace HTPCInfo
         private void UpdateSnapshot()
         {
             SystemSnapshot snapshot = SystemInfo.Read(cpuCounter, settings.ShowTvService);
+            GUIPropertyManager.SetProperty("#HTPCInfo.CPU", snapshot.Cpu);
+            GUIPropertyManager.SetProperty("#HTPCInfo.Memory", snapshot.Memory);
+            GUIPropertyManager.SetProperty("#HTPCInfo.Uptime", snapshot.Uptime);
+            GUIPropertyManager.SetProperty("#HTPCInfo.OS", snapshot.Os);
+            GUIPropertyManager.SetProperty("#HTPCInfo.Processes", snapshot.Processes);
+            GUIPropertyManager.SetProperty("#HTPCInfo.Disks", snapshot.Disks);
+            GUIPropertyManager.SetProperty("#HTPCInfo.TvService", snapshot.TvService);
+            GUIPropertyManager.SetProperty("#HTPCInfo.MachineName", Environment.MachineName);
+            GUIPropertyManager.SetProperty("#HTPCInfo.ProcessorUsage", snapshot.Cpu);
+            GUIPropertyManager.SetProperty("#HTPCInfo.ProcessorUsage%", snapshot.Cpu);
+            GUIPropertyManager.SetProperty("#HTPCInfo.ProcessorName", Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));
+            GUIPropertyManager.SetProperty("#HTPCInfo.ProcessorCount", Environment.ProcessorCount.ToString());
+            GUIPropertyManager.SetProperty("#HTPCInfo.OSDescription", snapshot.Os);
+            GUIPropertyManager.SetProperty("#HTPCInfo.OSVersionName", Environment.OSVersion.VersionString);
+            GUIPropertyManager.SetProperty("#HTPCInfo.Uptime", snapshot.Uptime);
+            GUIPropertyManager.SetProperty("#HTPCInfo.TVServerConnectionState", snapshot.TvService);
+            GUIPropertyManager.SetProperty("#HTPCInfo.MemoryPhysical", snapshot.Memory);
+            GUIPropertyManager.SetProperty("#HTPCInfo.MemoryAvailable", snapshot.Memory);
+            GUIPropertyManager.SetProperty("#HTPCInfo.MemoryPercentUsed", snapshot.Memory);
+            string ip = string.Empty;
+            try
+            {
+                foreach (System.Net.IPAddress address in System.Net.Dns.GetHostAddresses(System.Net.Dns.GetHostName()))
+                {
+                    if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                    {
+                        ip = address.ToString();
+                        break;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            GUIPropertyManager.SetProperty("#HTPCInfo.TVServerIPAddress", ip);
+            GUIPropertyManager.SetProperty("#HTPCInfo.NetworkIPv4Address1", ip);
+            for (int i = 0; i < 4; i++)
+            {
+                string prefix = "#HTPCInfo.Drive" + (i + 1);
+                if (i < snapshot.Drives.Count)
+                {
+                    DriveStat drive = snapshot.Drives[i];
+                    GUIPropertyManager.SetProperty(prefix + "Name", drive.Name);
+                    GUIPropertyManager.SetProperty(prefix + "Size", drive.TotalGB.ToString("0.0") + " GB");
+                    GUIPropertyManager.SetProperty(prefix + "FreeSpace", drive.FreeGB.ToString("0.0") + " GB");
+                    GUIPropertyManager.SetProperty(prefix + "PercentUsedSpace", drive.PercentUsed.ToString());
+                }
+                else
+                {
+                    GUIPropertyManager.SetProperty(prefix + "Name", string.Empty);
+                    GUIPropertyManager.SetProperty(prefix + "Size", string.Empty);
+                    GUIPropertyManager.SetProperty(prefix + "FreeSpace", string.Empty);
+                    GUIPropertyManager.SetProperty(prefix + "PercentUsedSpace", string.Empty);
+                }
+            }
             StringBuilder text = new StringBuilder();
             text.AppendLine("CPU:       " + snapshot.Cpu);
             text.AppendLine("RAM:       " + snapshot.Memory);

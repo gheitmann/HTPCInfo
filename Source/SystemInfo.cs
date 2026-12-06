@@ -4,9 +4,18 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using System.Text;
+using System.Collections.Generic;
 
 namespace HTPCInfo
 {
+    internal sealed class DriveStat
+    {
+        internal string Name;
+        internal double TotalGB;
+        internal double FreeGB;
+        internal int PercentUsed;
+    }
+
     internal sealed class SystemSnapshot
     {
         internal string Cpu;
@@ -16,6 +25,7 @@ namespace HTPCInfo
         internal string Disks;
         internal string TvService;
         internal string Processes;
+        internal List<DriveStat> Drives = new List<DriveStat>();
     }
 
     internal static class SystemInfo
@@ -95,6 +105,13 @@ namespace HTPCInfo
                     double free = drive.AvailableFreeSpace / 1024.0 / 1024.0 / 1024.0;
                     disks.AppendLine(string.Format("{0}  {1:0.0} GB free of {2:0.0} GB",
                         drive.Name, free, total));
+                    snapshot.Drives.Add(new DriveStat
+                    {
+                        Name = drive.Name,
+                        TotalGB = total,
+                        FreeGB = free,
+                        PercentUsed = total <= 0 ? 0 : (int)Math.Round((total - free) / total * 100)
+                    });
                 }
             }
             catch
