@@ -1,26 +1,185 @@
-# Skinning HTPCInfo
+# Skinning HTPC Info
 
-The plugin loads GUIGraphicsContext.Skin + "\\HTPCInfo.xml".
+The plugin loads `GUIGraphicsContext.Skin + "\HTPCInfo.xml"`. The window ID is
+`7972` (the original HTPCInfo ID), so existing HTPCInfo skin files keep working.
+All data is published as `#HTPCInfo.*` properties; the skin only has to place
+labels, images or progress controls.
 
 ## Installation strategy
 
-The MPE1 installs polished files for DefaultWideHD, Backdrop, Titan, Apollo and
-PureVisionHD 1080 (+ XMAS), and a generic fallback via GenericSkinFile into
-every other installed skin. Generic files use NeverOverwrite.
+The MPE1 installs:
 
-The generic fallback uses ont12 and HTPCInfo_panel.png / HTPCInfo_focus.png.
+- polished files for **DefaultWideHD**, **Backdrop**, **Titan**, **Apollo** and
+- **PureVisionHD 1080** (including the XMAS variant)
+- a **generic fallback** via `GenericSkinFile` into every other installed skin,
+  skipped for the skins above
+- generic media assets into the fallback skins
 
-## Window ID
-
-3365
+The fallback files are installed with `NeverOverwrite`, so skin-specific files
+always win. All included layouts use only `font10`, `font11`, `font12`,
+`font13`, `font14` and `font16`, which are present in all supported skins.
 
 ## Controls
 
-- 3 	extboxscrollup – system information
-- 4 label – header
-- 5 label – status
+| ID | Type | Purpose |
+| --- | --- | --- |
+| 2 | `button` | flush memory |
+| 3 | `button` | empty recycle bin |
+| 4 | `button` | kill not responding processes |
+| 5 | `button` | synchronize time |
+| 6 | `button` | cycle section |
+| 7 | `button` | Wake On LAN |
+| 8 | `button` | flush caches |
+| 9 | `button` | safely remove USB devices |
+| 10 | `button` | create restore point |
+| 99 / 9999 | `button` | cycle section |
+| 0 | `label` | any label bound to `#HTPCInfo.*` properties |
+
+The included layout uses a hidden focus anchor (`50`) and labels only, so it
+works without skin-specific button textures. The original action buttons above
+are still handled by `OnClicked`.
+
+## Sections
+
+`#HTPCInfo.SectionView` is one of `Overview`, `Details`, `Gauges`, `Summary`.
+`#HTPCInfo.SectionName` is the localized display name. `#HTPCInfo.ReportText`
+contains a section-specific multi-line report for a `textboxscrollup` control.
+
+## Properties
+
+```
+#HTPCInfo.MachineName
+#HTPCInfo.Manufacturer
+#HTPCInfo.Model
+#HTPCInfo.SystemType
+#HTPCInfo.BIOSManufacturer
+#HTPCInfo.BIOSDescription
+#HTPCInfo.MotherboardManufacturer
+
+#HTPCInfo.OSDescription
+#HTPCInfo.OSVersionName
+#HTPCInfo.OSVersionImage
+#HTPCInfo.OSVersion
+#HTPCInfo.OSArchitecture
+#HTPCInfo.Uptime
+
+#HTPCInfo.ProcessorName
+#HTPCInfo.ProcessorManufacturer
+#HTPCInfo.ProcessorDescription
+#HTPCInfo.ProcessorCount
+#HTPCInfo.ProcessorCoresx
+#HTPCInfo.ProcessorUsage
+#HTPCInfo.ProcessorUsage%
+#HTPCInfo.ProcessorGauge
+
+#HTPCInfo.MemoryPhysical
+#HTPCInfo.MemoryAvailable
+#HTPCInfo.MemoryPercentUsed
+#HTPCInfo.MemoryPercentUsed%
+#HTPCInfo.PagefileUsed
+#HTPCInfo.PagefileUsed%
+#HTPCInfo.MemoryGauge
+
+#HTPCInfo.Drive1Name … Drive4Name
+#HTPCInfo.Drive1Model … Drive4Model
+#HTPCInfo.Drive1Size … Drive4Size
+#HTPCInfo.Drive1FreeSpace … Drive4FreeSpace
+#HTPCInfo.Drive1PercentUsedSpace … Drive4PercentUsedSpace
+#HTPCInfo.Drive1PercentUsedSpace% … Drive4PercentUsedSpace%
+#HTPCInfo.Drive1InterfaceType … Drive4InterfaceType
+#HTPCInfo.Drive1Type … Drive4Type
+#HTPCInfo.Drive1PartitionCount … Drive4PartitionCount
+#HTPCInfo.Drive1Gauge … Drive4Gauge
+
+#HTPCInfo.NetworkIPv4Address1
+#HTPCInfo.NetworkExternalIPAddress
+#HTPCInfo.NetworkWorkgroup
+#HTPCInfo.NetworkServerModeIsEnabled
+#HTPCInfo.NetworkIPv6Enabled
+#HTPCInfo.NetworkTotalSent
+#HTPCInfo.NetworkTotalReceived
+#HTPCInfo.DiskRead
+#HTPCInfo.DiskWrite
+
+#HTPCInfo.SensorTemperatureCPU1 … CPU4
+#HTPCInfo.SensorTemperatureCPUPackage
+#HTPCInfo.SensorTemperatureGPU
+#HTPCInfo.SensorTemperatureSystem
+#HTPCInfo.SensorTemperatureHD0
+#HTPCInfo.SensorFanCPU
+#HTPCInfo.SensorFanCase
+#HTPCInfo.SensorFanGPUFan
+#HTPCInfo.SensorVoltageVCC3V
+#HTPCInfo.SensorVoltageVSB3V
+#HTPCInfo.SensorVoltageBattery
+
+#HTPCInfo.TVServerConnectionState
+#HTPCInfo.TVServerDescription
+#HTPCInfo.TVServerIPAddress
+#HTPCInfo.TVDeviceCount
+#HTPCInfo.TVDevice1Name … TVDevice3Name
+#HTPCInfo.TVDevice1Type … TVDevice3Type
+#HTPCInfo.TVDevice1Enabled … TVDevice3Enabled
+#HTPCInfo.TVDevice1SignalLevel … TVDevice3SignalLevel
+#HTPCInfo.TVDevice1SignalQuality … TVDevice3SignalQuality
+#HTPCInfo.TVDevice1Recording … TVDevice3Recording
+#HTPCInfo.TVDevice1TimeShifting … TVDevice3TimeShifting
+#HTPCInfo.TVDevice1GrabbingEPG … TVDevice3GrabbingEPG
+#HTPCInfo.TVClientConnectionState
+#HTPCInfo.TVClient1Name … TVClient3Name
+#HTPCInfo.TVClient1IPAddress … TVClient3IPAddress
+#HTPCInfo.TVClient1Active … TVClient3Active
+#HTPCInfo.TVClient1Stream … TVClient3Stream
+
+#HTPCInfo.SoundDevice1Name
+#HTPCInfo.SoundDevice1Manufacturer
+#HTPCInfo.DisplayDevice1Description
+#HTPCInfo.DisplayDevice1DriverVersion
+#HTPCInfo.KeyboardDevice1Name
+#HTPCInfo.PointingDevice1Name
+#HTPCInfo.OpticalDrive1Description
+#HTPCInfo.OpticalDrive1Type
+#HTPCInfo.OpticalDrive2Description
+#HTPCInfo.OpticalDrive2Type
+
+#HTPCInfo.SectionView
+#HTPCInfo.SectionName
+#HTPCInfo.Status
+#HTPCInfo.ReportText
+#HTPCInfo.FooterText
+```
+
+Translation properties:
+
+```
+#HTPCInfo.TranslationActive, TranslationDevice, TranslationDisplayDevice,
+TranslationDrive, TranslationDriveDevice, TranslationDriveInterface,
+TranslationDrivePartition, TranslationDriveRead, TranslationDriveType,
+TranslationDriveUsage, TranslationDriveWrite, TranslationFree,
+TranslationKeyboardDevice, TranslationMachine, TranslationMachineBIOS,
+TranslationMachineModel, TranslationMachineName, TranslationMemory,
+TranslationMemoryPagefileUsage, TranslationMemorySize, TranslationMemoryUsage,
+TranslationNetwork, TranslationNetworkExternalIPAddress, TranslationNetworkGroup,
+TranslationNetworkIPAddress, TranslationNetworkReceived, TranslationNetworkSent,
+TranslationNetworkTraffic, TranslationOpticalDriveDevice, TranslationOS,
+TranslationOSVersion, TranslationPointingDevice, TranslationProcessor,
+TranslationProcessorCore, TranslationProcessorType, TranslationProcessorUsage,
+TranslationSensor, TranslationSensorFan, TranslationSensorTemperature,
+TranslationSensorVoltage, TranslationSoundDevice, TranslationSystem,
+TranslationTVClient, TranslationTVDevice, TranslationTVDeviceSignalLevel,
+TranslationTVDeviceSignalQuality, TranslationTVDeviceType, TranslationTVServer,
+TranslationUpTime, TranslationUsed
+```
 
 ## Customising
 
-Copy Skins\\Generic\\HTPCInfo.xml into the skin folder, adjust positions/fonts/
-textures, and keep the control IDs and types unchanged.
+1. Copy `Skins\Generic\HTPCInfo.xml` into your skin folder as `HTPCInfo.xml`.
+2. Adjust positions, fonts and textures.
+3. Keep the control IDs and types unchanged.
+4. Do not change the window ID.
+
+The included layout uses `black.png` as background and labels only, so it does
+not depend on skin-specific HTPCInfo media. Existing original HTPCInfo skins
+with image gauges keep working because `ProcessorGauge`, `MemoryGauge` and
+`Drive1Gauge` … `Drive4Gauge` are set to `HTPCInfo/Bar/000.png` …
+`HTPCInfo/Bar/100.png`.

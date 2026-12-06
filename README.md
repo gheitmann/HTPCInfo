@@ -1,47 +1,115 @@
 # HTPC Info for MediaPortal 1.39
 
-A clean-room AnyCPU system information plugin for MediaPortal 1.
+A clean-room AnyCPU system dashboard for MediaPortal 1. It collects machine,
+operating-system, CPU, memory, drive, network, sensor and TV Server data and
+publishes the original `#HTPCInfo.*` properties, so existing HTPCInfo skins
+keep working.
 
 ## Features
 
-- CPU load
-- RAM used/total
-- Uptime
-- OS version and bitness
-- Process count
-- Fixed disk free/total
-- TV Server service status (optional)
-- Configurable refresh interval
-- Backdrop, DefaultWideHD, Titan, Apollo and PureVisionHD skin files plus a
-  generic fallback for every other installed skin
+- **Machine and OS:** manufacturer, model, system type, BIOS, mainboard,
+  Windows edition/version/architecture, uptime.
+- **CPU and memory:** processor name, cores/logical processors, usage,
+  physical/available memory, pagefile usage.
+- **Drives:** up to four logical drives with model, interface, size, free
+  space, used percentage and partition count.
+- **Network:** IPv4 address, external IP (cached for one hour), IPv6 state,
+  workgroup/domain, server mode, sent/received traffic.
+- **Sensors:** CPU package and per-core temperatures, GPU/system/HDD
+  temperatures, fan speeds and voltages via OpenHardwareMonitor,
+  LibreHardwareMonitor, ACPI thermal zones and WMI probes. Missing sensors are
+  reported as `n/a` instead of invented values.
+- **TV Server:** connection state, server name/IP, card count, card name/type/
+  enabled/signal/recording/timeshifting/EPG state, and up to three streaming
+  clients.
+- **Devices:** graphics card and driver, sound device, keyboard, pointing
+  device and optical drives.
+- **Disk throughput:** read/write rate.
+- **Actions:** flush memory, flush caches, empty recycle bin, terminate not
+  responding processes, synchronize time, Wake On LAN, safely remove USB
+  devices, create a restore point.
+- **Sections:** Overview, Details, Gauges and Summary. `INFO` cycles the
+  section; `MENU` opens the action menu.
+- **Original window ID 7972**, so existing HTPCInfo skin files keep working.
 
 ## Install
 
-The release page provides an MPE1 (recommended) and a ZIP for manual install.
+The release page provides an MPE1 (recommended) and a ZIP for manual
+installation.
 
 1. Close MediaPortal.
-2. Copy `Plugins\Windows\HTPCInfo.dll` to `<MediaPortal>\plugins\windows`.
-3. The MPE1 installs the skin files and generic fallback.
-4. Enable **HTPC Info** and open its setup to choose the refresh interval and
-   whether the TV Server service is shown.
+2. Copy `Plugins\Windows\HTPCInfo.dll` to
+   `<MediaPortal>\plugins\windows\HTPCInfo.dll`.
+3. Copy the matching `Skins\<skin>\HTPCInfo.xml` to
+   `<MediaPortal>\skin\<skin>\HTPCInfo.xml`.
+4. Enable **HTPC Info** in the MediaPortal plugins list and open it from the
+   home or plugins menu.
 
 ## Keys
 
-- `INFO`: refresh immediately
-- `MENU`: settings
+- `INFO`: cycle Overview / Details / Gauges / Summary
+- `LEFT` / `RIGHT`: previous / next section
+- `MENU` / `CONTEXT MENU`: open the action menu
+- `OK` / `SELECT`: activate the focused action button
 - `BACK`: leave the window
 
-## Scope
+## Properties
 
-This is a compact system dashboard, not a full HTPCInfo port. Fan/temperature
-sensors, per-core graphs, TV card details and historical charts are not
-included in 1.0.0.
+The original property set is populated, including:
+
+```
+#HTPCInfo.MachineName, Model, SystemType, BIOSManufacturer, BIOSDescription,
+MotherboardManufacturer
+#HTPCInfo.OSDescription, OSVersionName, OSVersionImage, OSVersion,
+OSArchitecture, Uptime
+#HTPCInfo.ProcessorName, ProcessorManufacturer, ProcessorDescription,
+ProcessorCount, ProcessorCoresx, ProcessorUsage, ProcessorUsage%,
+ProcessorGauge
+#HTPCInfo.MemoryPhysical, MemoryAvailable, MemoryPercentUsed,
+MemoryPercentUsed%, PagefileUsed, PagefileUsed%, MemoryGauge
+#HTPCInfo.Drive1..4Name, Model, Size, FreeSpace, PercentUsedSpace,
+PercentUsedSpace%, InterfaceType, Type, PartitionCount, Gauge
+#HTPCInfo.NetworkIPv4Address1, NetworkExternalIPAddress, NetworkWorkgroup,
+NetworkServerModeIsEnabled, NetworkIPv6Enabled, NetworkTotalSent,
+NetworkTotalReceived
+#HTPCInfo.DiskRead, DiskWrite
+#HTPCInfo.SensorTemperatureCPU1..4, SensorTemperatureCPUPackage,
+SensorTemperatureGPU, SensorTemperatureSystem, SensorTemperatureHD0,
+SensorFanCPU, SensorFanCase, SensorFanGPUFan, SensorVoltageVCC3V,
+SensorVoltageVSB3V, SensorVoltageBattery
+#HTPCInfo.TVServerConnectionState, TVServerDescription, TVServerIPAddress,
+TVDeviceCount, TVDevice1..3Name/Type/Enabled/SignalLevel/SignalQuality/
+Recording/TimeShifting/GrabbingEPG, TVClientConnectionState,
+TVClient1..3Name/IPAddress/Active/Stream
+#HTPCInfo.SoundDevice1Name, SoundDevice1Manufacturer,
+DisplayDevice1Description, DisplayDevice1DriverVersion, KeyboardDevice1Name,
+PointingDevice1Name, OpticalDrive1/2Description, OpticalDrive1/2Type
+```
+
+Additional properties provided by this rebuild:
+
+```
+#HTPCInfo.SectionView, SectionName, Status, ReportText, FooterText
+#HTPCInfo.Manufacturer, OSVersion, OSArchitecture
+```
+
+The complete list is in `SKINNING.md`.
 
 ## Build
 
 ```powershell
 .\build.ps1 -MediaPortalPath "C:\Program Files\Team MediaPortal\MediaPortal"
 ```
+
+Requires Windows, .NET Framework 4.x and MediaPortal 1.39.
+
+## Scope
+
+This is a clean-room implementation. It uses public Windows APIs (WMI,
+PerformanceCounter, NetworkInterface) and the MediaPortal TV Control assemblies.
+Sensors depend on the sensor provider that is actually running on the machine;
+if no provider exposes a value, the property is `n/a`. The plugin does not
+install or bundle SpeedFan, OpenHardwareMonitor or LibreHardwareMonitor.
 
 ## Licence
 
