@@ -121,6 +121,7 @@ namespace HTPCInfo
         internal string SensorVoltageVSB3V = string.Empty;
         internal string SensorVoltageBattery = string.Empty;
         internal bool SensorsAvailable;
+        internal string SensorProviderError = string.Empty;
 
         internal string ReportText = string.Empty;
     }
@@ -515,7 +516,7 @@ namespace HTPCInfo
 
             if (settings.ShowSensors)
             {
-                SensorProvider.Read(snapshot, settings.SensorProvider);
+                SensorProvider.Read(snapshot, settings.SensorProvider, settings.LhmHttpUrl);
             }
 
             if (settings.ShowTvService)

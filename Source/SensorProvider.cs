@@ -8,15 +8,40 @@ namespace HTPCInfo
     {
         internal static void Read(SystemSnapshot snapshot, string provider)
         {
+            Read(snapshot, provider, null);
+        }
+
+        internal static void Read(SystemSnapshot snapshot, string provider, string httpUrl)
+        {
             bool any = false;
             string mode = (provider ?? "Auto").Trim().ToLowerInvariant();
-            if (mode == "auto" || mode == "ohm" || mode == "openhardwaremonitor" || mode == "librehardwaremonitor")
+            mode = mode.Replace(" ", string.Empty).Replace("/", string.Empty);
+            int parenthesis = mode.IndexOf('(');
+            if (parenthesis > 0)
+            {
+                mode = mode.Substring(0, parenthesis);
+            }
+
+            if (mode == "auto" || mode == "ohm" || mode == "openhardwaremonitor" || mode == "librehardwaremonitor"
+                || mode == "lhmhttp" || mode == "lhmdatajson")
             {
                 any |= ReadHardwareMonitor(snapshot, @"root\OpenHardwareMonitor");
                 any |= ReadHardwareMonitor(snapshot, @"root\LibreHardwareMonitor");
             }
 
-            if (!any && (mode == "auto" || mode == "acpi" || mode == "wmi"))
+            // LibreHardwareMonitor 0.9.5 and later no longer publish a WMI namespace,
+            // so the HTTP server (data.json) is the only remaining source there.
+            if (!any && (mode == "auto" || mode == "librehardwaremonitor" || mode == "lhmhttp" || mode == "lhmdatajson"))
+            {
+                string error;
+                any |= LhmHttpProvider.TryRead(snapshot, httpUrl, out error);
+                if (!any && !string.IsNullOrEmpty(error) && (mode == "lhmhttp" || mode == "lhmdatajson"))
+                {
+                    snapshot.SensorProviderError = error;
+                }
+            }
+
+            if (!any && (mode == "auto" || mode == "acpi" || mode == "wmi" || mode == "acpiwmi"))
             {
                 any |= ReadAcpi(snapshot);
                 any |= ReadWmiProbes(snapshot);
@@ -45,81 +70,15 @@ namespace HTPCInfo
 
                         if (type.Equals("Temperature", StringComparison.OrdinalIgnoreCase))
                         {
-                            string formatted = value.ToString("0.0", CultureInfo.InvariantCulture) + " \u00B0C";
-                            string lower = name.ToLowerInvariant();
-                            if (lower.Contains("cpu package") || lower.Contains("package"))
-                            {
-                                snapshot.SensorTemperatureCPUPackage = formatted;
-                            }
-                            else if (lower.Contains("cpu core #1") || lower.Contains("core #1"))
-                            {
-                                snapshot.SensorTemperatureCPU1 = formatted;
-                            }
-                            else if (lower.Contains("cpu core #2") || lower.Contains("core #2"))
-                            {
-                                snapshot.SensorTemperatureCPU2 = formatted;
-                            }
-                            else if (lower.Contains("cpu core #3") || lower.Contains("core #3"))
-                            {
-                                snapshot.SensorTemperatureCPU3 = formatted;
-                            }
-                            else if (lower.Contains("cpu core #4") || lower.Contains("core #4"))
-                            {
-                                snapshot.SensorTemperatureCPU4 = formatted;
-                            }
-                            else if (lower.Contains("gpu"))
-                            {
-                                snapshot.SensorTemperatureGPU = formatted;
-                            }
-                            else if (lower.Contains("hdd") || lower.Contains("hard") || lower.Contains("drive"))
-                            {
-                                snapshot.SensorTemperatureHD0 = formatted;
-                            }
-                            else if (lower.Contains("system") || lower.Contains("motherboard") || lower.Contains("mainboard"))
-                            {
-                                snapshot.SensorTemperatureSystem = formatted;
-                            }
-                            else if (string.IsNullOrEmpty(snapshot.SensorTemperatureCPUPackage) && lower.Contains("cpu"))
-                            {
-                                snapshot.SensorTemperatureCPUPackage = formatted;
-                            }
-                            any = true;
+                            any |= ApplyTemperature(snapshot, name, value, null);
                         }
                         else if (type.Equals("Fan", StringComparison.OrdinalIgnoreCase))
                         {
-                            string formatted = value.ToString("0", CultureInfo.InvariantCulture) + " rpm";
-                            string lower = name.ToLowerInvariant();
-                            if (lower.Contains("cpu"))
-                            {
-                                snapshot.SensorFanCPU = formatted;
-                            }
-                            else if (lower.Contains("gpu"))
-                            {
-                                snapshot.SensorFanGPU = formatted;
-                            }
-                            else if (lower.Contains("case") || lower.Contains("system") || lower.Contains("chassis"))
-                            {
-                                snapshot.SensorFanCase = formatted;
-                            }
-                            any = true;
+                            any |= ApplyFan(snapshot, name, value);
                         }
                         else if (type.Equals("Voltage", StringComparison.OrdinalIgnoreCase))
                         {
-                            string formatted = value.ToString("0.00", CultureInfo.InvariantCulture) + " V";
-                            string lower = name.ToLowerInvariant();
-                            if (lower.Contains("vcc3") || lower.Contains("3vcc") || lower.Contains("+3.3v") || lower.Contains("3.3v"))
-                            {
-                                snapshot.SensorVoltageVCC3V = formatted;
-                            }
-                            else if (lower.Contains("vsb3") || lower.Contains("3vsb") || lower.Contains("3.3vsb"))
-                            {
-                                snapshot.SensorVoltageVSB3V = formatted;
-                            }
-                            else if (lower.Contains("battery") || lower.Contains("vbat"))
-                            {
-                                snapshot.SensorVoltageBattery = formatted;
-                            }
-                            any = true;
+                            any |= ApplyVoltage(snapshot, name, value);
                         }
                     }
                 }
@@ -128,6 +87,109 @@ namespace HTPCInfo
             {
             }
             return any;
+        }
+
+        internal static bool ApplyTemperature(SystemSnapshot snapshot, string name, double value, string context)
+        {
+            string formatted = value.ToString("0.0", CultureInfo.InvariantCulture) + " \u00B0C";
+            string lower = name.ToLowerInvariant();
+            string where = (context ?? string.Empty).ToLowerInvariant();
+
+            if (lower.Contains("cpu package") || lower.Contains("package"))
+            {
+                snapshot.SensorTemperatureCPUPackage = formatted;
+            }
+            else if (lower.Contains("cpu core #1") || lower.Contains("core #1"))
+            {
+                snapshot.SensorTemperatureCPU1 = formatted;
+            }
+            else if (lower.Contains("cpu core #2") || lower.Contains("core #2"))
+            {
+                snapshot.SensorTemperatureCPU2 = formatted;
+            }
+            else if (lower.Contains("cpu core #3") || lower.Contains("core #3"))
+            {
+                snapshot.SensorTemperatureCPU3 = formatted;
+            }
+            else if (lower.Contains("cpu core #4") || lower.Contains("core #4"))
+            {
+                snapshot.SensorTemperatureCPU4 = formatted;
+            }
+            else if (lower.Contains("gpu"))
+            {
+                // "GPU Hot Spot" or memory sensors come after "GPU Core" in data.json;
+                // the core temperature is the one users expect here.
+                if (!lower.Contains("hot spot") && !lower.Contains("hotspot")
+                    && !lower.Contains("junction") && !lower.Contains("memory") && !lower.Contains("vram"))
+                {
+                    snapshot.SensorTemperatureGPU = formatted;
+                }
+            }
+            else if (lower.Contains("hdd") || lower.Contains("hard") || lower.Contains("drive"))
+            {
+                snapshot.SensorTemperatureHD0 = formatted;
+            }
+            else if (lower.Contains("system") || lower.Contains("motherboard") || lower.Contains("mainboard"))
+            {
+                snapshot.SensorTemperatureSystem = formatted;
+            }
+            else if (lower.Contains("cpu"))
+            {
+                if (string.IsNullOrEmpty(snapshot.SensorTemperatureCPUPackage))
+                {
+                    snapshot.SensorTemperatureCPUPackage = formatted;
+                }
+            }
+            else if (string.IsNullOrEmpty(snapshot.SensorTemperatureHD0)
+                && (where.Contains("hdd") || where.Contains("hard disk") || where.Contains("drive")
+                    || where.Contains("ssd") || where.Contains("nvme")))
+            {
+                snapshot.SensorTemperatureHD0 = formatted;
+            }
+            else if (string.IsNullOrEmpty(snapshot.SensorTemperatureSystem)
+                && (where.Contains("mainboard") || where.Contains("motherboard") || where.Contains("superio")))
+            {
+                snapshot.SensorTemperatureSystem = formatted;
+            }
+            return true;
+        }
+
+        internal static bool ApplyFan(SystemSnapshot snapshot, string name, double value)
+        {
+            string formatted = value.ToString("0", CultureInfo.InvariantCulture) + " rpm";
+            string lower = name.ToLowerInvariant();
+            if (lower.Contains("cpu"))
+            {
+                snapshot.SensorFanCPU = formatted;
+            }
+            else if (lower.Contains("gpu"))
+            {
+                snapshot.SensorFanGPU = formatted;
+            }
+            else if (lower.Contains("case") || lower.Contains("system") || lower.Contains("chassis"))
+            {
+                snapshot.SensorFanCase = formatted;
+            }
+            return true;
+        }
+
+        internal static bool ApplyVoltage(SystemSnapshot snapshot, string name, double value)
+        {
+            string formatted = value.ToString("0.00", CultureInfo.InvariantCulture) + " V";
+            string lower = name.ToLowerInvariant();
+            if (lower.Contains("vcc3") || lower.Contains("3vcc") || lower.Contains("+3.3v") || lower.Contains("3.3v"))
+            {
+                snapshot.SensorVoltageVCC3V = formatted;
+            }
+            else if (lower.Contains("vsb3") || lower.Contains("3vsb") || lower.Contains("3.3vsb"))
+            {
+                snapshot.SensorVoltageVSB3V = formatted;
+            }
+            else if (lower.Contains("battery") || lower.Contains("vbat"))
+            {
+                snapshot.SensorVoltageBattery = formatted;
+            }
+            return true;
         }
 
         private static bool ReadAcpi(SystemSnapshot snapshot)

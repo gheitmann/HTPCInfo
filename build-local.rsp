@@ -1,0 +1,27 @@
+/nologo
+/target:library
+/platform:anycpu
+/optimize+
+/warn:0
+/out:"C:\OpenCode\HTPCInfo\dist\HTPCInfo.dll"
+/reference:"C:\Program Files\Team MediaPortal\MediaPortal\Core.dll"
+/reference:"C:\Program Files\Team MediaPortal\MediaPortal\Utils.dll"
+/reference:"C:\Program Files\Team MediaPortal\MediaPortal\Common.Utils.dll"
+/reference:"C:\Program Files\Team MediaPortal\MediaPortal\plugins\Windows\Dialogs.dll"
+/reference:System.dll
+/reference:System.Core.dll
+/reference:System.Drawing.dll
+/reference:System.Windows.Forms.dll
+/reference:System.ServiceProcess.dll
+/reference:System.Management.dll
+/reference:System.Xml.dll
+"C:\OpenCode\HTPCInfo\Source\HTPCInfoWindow.cs"
+"C:\OpenCode\HTPCInfo\Source\SystemInfo.cs"
+"C:\OpenCode\HTPCInfo\Source\SensorProvider.cs"
+"C:\OpenCode\HTPCInfo\Source\LhmJson.cs"
+"C:\OpenCode\HTPCInfo\Source\LhmHttpProvider.cs"
+"C:\OpenCode\HTPCInfo\Source\TvInfoProvider.cs"
+"C:\OpenCode\HTPCInfo\Source\HTPCInfoActions.cs"
+"C:\OpenCode\HTPCInfo\Source\HTPCInfoSettings.cs"
+"C:\OpenCode\HTPCInfo\Source\HTPCInfoSetupForm.cs"
+"C:\OpenCode\HTPCInfo\Source\Properties\AssemblyInfo.cs"

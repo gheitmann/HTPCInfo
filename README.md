@@ -17,8 +17,12 @@ keep working.
   workgroup/domain, server mode, sent/received traffic.
 - **Sensors:** CPU package and per-core temperatures, GPU/system/HDD
   temperatures, fan speeds and voltages via OpenHardwareMonitor,
-  LibreHardwareMonitor, ACPI thermal zones and WMI probes. Missing sensors are
-  reported as `n/a` instead of invented values.
+  LibreHardwareMonitor (WMI namespace or its web server / `data.json`), ACPI
+  thermal zones and WMI probes. Missing sensors are reported as `n/a` instead
+  of invented values. The LibreHardwareMonitor web server is the only source
+  left for LHM 0.9.5 and later, because those versions no longer publish a WMI
+  namespace; set it to `LHM HTTP (data.json)` in the plugin settings and start
+  the "Remote Web Server" in LHM (default `http://localhost:8085/data.json`).
 - **TV Server:** connection state, server name/IP, card count, card name/type/
   enabled/signal/recording/timeshifting/EPG state, and up to three streaming
   clients.

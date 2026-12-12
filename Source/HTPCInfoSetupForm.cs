@@ -18,6 +18,7 @@ namespace HTPCInfo
         private readonly TextBox wolMacBox;
         private readonly TextBox wolBroadcastBox;
         private readonly TextBox timeServerBox;
+        private readonly TextBox lhmUrlBox;
 
         internal HTPCInfoSetupForm(HTPCInfoSettings settings)
         {
@@ -27,7 +28,7 @@ namespace HTPCInfo
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(520, 430);
+            ClientSize = new Size(520, 460);
 
             Label refreshLabel = new Label();
             refreshLabel.Text = "Refresh interval (seconds):";
@@ -42,7 +43,7 @@ namespace HTPCInfo
             Controls.Add(refreshBox);
 
             sensorsBox = new CheckBox();
-            sensorsBox.Text = "Read hardware sensors (OpenHardwareMonitor, LibreHardwareMonitor, ACPI/WMI)";
+            sensorsBox.Text = "Read hardware sensors (OpenHardwareMonitor, LibreHardwareMonitor WMI/HTTP, ACPI/WMI)";
             sensorsBox.Checked = settings.ShowSensors;
             sensorsBox.SetBounds(16, 50, 480, 24);
             Controls.Add(sensorsBox);
@@ -101,64 +102,103 @@ namespace HTPCInfo
             sensorBox.Items.Add("Auto");
             sensorBox.Items.Add("OpenHardwareMonitor");
             sensorBox.Items.Add("LibreHardwareMonitor");
+            sensorBox.Items.Add("LHM HTTP (data.json)");
             sensorBox.Items.Add("ACPI/WMI");
-            sensorBox.SelectedItem = settings.SensorProvider;
+            sensorBox.SelectedItem = DisplaySensorProvider(settings.SensorProvider);
             if (sensorBox.SelectedIndex < 0)
             {
                 sensorBox.SelectedIndex = 0;
             }
             Controls.Add(sensorBox);
 
+            Label lhmUrlLabel = new Label();
+            lhmUrlLabel.Text = "LHM data.json URL:";
+            lhmUrlLabel.SetBounds(16, 266, 120, 22);
+            Controls.Add(lhmUrlLabel);
+
+            lhmUrlBox = new TextBox();
+            lhmUrlBox.SetBounds(140, 263, 360, 24);
+            lhmUrlBox.Text = settings.LhmHttpUrl;
+            Controls.Add(lhmUrlBox);
+
             Label wolLabel = new Label();
             wolLabel.Text = "Wake On LAN MAC:";
-            wolLabel.SetBounds(16, 272, 120, 22);
+            wolLabel.SetBounds(16, 302, 120, 22);
             Controls.Add(wolLabel);
 
             wolMacBox = new TextBox();
-            wolMacBox.SetBounds(140, 269, 180, 24);
+            wolMacBox.SetBounds(140, 299, 180, 24);
             wolMacBox.Text = settings.WolMac;
             Controls.Add(wolMacBox);
 
             Label broadcastLabel = new Label();
             broadcastLabel.Text = "Broadcast:";
-            broadcastLabel.SetBounds(330, 272, 70, 22);
+            broadcastLabel.SetBounds(330, 302, 70, 22);
             Controls.Add(broadcastLabel);
 
             wolBroadcastBox = new TextBox();
-            wolBroadcastBox.SetBounds(400, 269, 100, 24);
+            wolBroadcastBox.SetBounds(400, 299, 100, 24);
             wolBroadcastBox.Text = settings.WolBroadcast;
             Controls.Add(wolBroadcastBox);
 
             Label timeLabel = new Label();
             timeLabel.Text = "Time server:";
-            timeLabel.SetBounds(16, 310, 120, 22);
+            timeLabel.SetBounds(16, 340, 120, 22);
             Controls.Add(timeLabel);
 
             timeServerBox = new TextBox();
-            timeServerBox.SetBounds(140, 307, 360, 24);
+            timeServerBox.SetBounds(140, 337, 360, 24);
             timeServerBox.Text = settings.TimeServer;
             Controls.Add(timeServerBox);
 
             Label hint = new Label();
             hint.Text = "Actions are available from the MENU key or the action buttons in the skin.";
-            hint.SetBounds(16, 344, 480, 22);
+            hint.SetBounds(16, 374, 480, 22);
             hint.ForeColor = Color.DimGray;
             Controls.Add(hint);
 
             Button ok = new Button();
             ok.Text = "OK";
-            ok.SetBounds(312, 388, 90, 28);
+            ok.SetBounds(312, 418, 90, 28);
             ok.Click += delegate { Commit(); };
             Controls.Add(ok);
 
             Button cancel = new Button();
             cancel.Text = "Cancel";
-            cancel.SetBounds(408, 388, 90, 28);
+            cancel.SetBounds(408, 418, 90, 28);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
 
             AcceptButton = ok;
             CancelButton = cancel;
+        }
+
+        private static string DisplaySensorProvider(string stored)
+        {
+            string mode = (stored ?? "Auto").Trim();
+            if (mode.Equals("LhmHttp", StringComparison.OrdinalIgnoreCase) || mode.StartsWith("LHM HTTP", StringComparison.OrdinalIgnoreCase))
+            {
+                return "LHM HTTP (data.json)";
+            }
+            if (mode.Equals("AcpiWmi", StringComparison.OrdinalIgnoreCase) || mode.Equals("ACPI/WMI", StringComparison.OrdinalIgnoreCase))
+            {
+                return "ACPI/WMI";
+            }
+            return mode;
+        }
+
+        private static string NormalizeSensorProvider(string display)
+        {
+            string value = (display ?? "Auto").Trim();
+            if (value.StartsWith("LHM HTTP", StringComparison.OrdinalIgnoreCase))
+            {
+                return "LhmHttp";
+            }
+            if (value.Equals("ACPI/WMI", StringComparison.OrdinalIgnoreCase))
+            {
+                return "AcpiWmi";
+            }
+            return value;
         }
 
         private void Commit()
@@ -170,7 +210,10 @@ namespace HTPCInfo
             settings.ShowExternalIp = externalIpBox.Checked;
             settings.ShowDiskIo = diskIoBox.Checked;
             settings.SectionView = sectionBox.SelectedItem == null ? "Overview" : sectionBox.SelectedItem.ToString();
-            settings.SensorProvider = sensorBox.SelectedItem == null ? "Auto" : sensorBox.SelectedItem.ToString();
+            settings.SensorProvider = NormalizeSensorProvider(sensorBox.SelectedItem == null ? "Auto" : sensorBox.SelectedItem.ToString());
+            settings.LhmHttpUrl = string.IsNullOrEmpty(lhmUrlBox.Text.Trim())
+                ? LhmHttpProvider.DefaultUrl
+                : lhmUrlBox.Text.Trim();
             settings.WolMac = wolMacBox.Text.Trim();
             settings.WolBroadcast = string.IsNullOrEmpty(wolBroadcastBox.Text.Trim())
                 ? "255.255.255.255"

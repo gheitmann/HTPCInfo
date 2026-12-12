@@ -18,6 +18,7 @@ namespace HTPCInfo
         internal string WolBroadcast { get; set; }
         internal string TimeServer { get; set; }
         internal string SensorProvider { get; set; }
+        internal string LhmHttpUrl { get; set; }
 
         internal HTPCInfoSettings()
         {
@@ -32,6 +33,7 @@ namespace HTPCInfo
             WolBroadcast = "255.255.255.255";
             TimeServer = "time.windows.com";
             SensorProvider = "Auto";
+            LhmHttpUrl = LhmHttpProvider.DefaultUrl;
         }
 
         internal static HTPCInfoSettings Load()
@@ -52,6 +54,7 @@ namespace HTPCInfo
                     settings.WolBroadcast = reader.GetValueAsString(Section, "wolBroadcast", settings.WolBroadcast);
                     settings.TimeServer = reader.GetValueAsString(Section, "timeServer", settings.TimeServer);
                     settings.SensorProvider = reader.GetValueAsString(Section, "sensorProvider", settings.SensorProvider);
+                    settings.LhmHttpUrl = reader.GetValueAsString(Section, "lhmHttpUrl", settings.LhmHttpUrl);
                 }
             }
             catch
@@ -78,6 +81,10 @@ namespace HTPCInfo
             {
                 settings.SensorProvider = "Auto";
             }
+            if (string.IsNullOrEmpty(settings.LhmHttpUrl))
+            {
+                settings.LhmHttpUrl = LhmHttpProvider.DefaultUrl;
+            }
             return settings;
         }
 
@@ -96,6 +103,7 @@ namespace HTPCInfo
                 writer.SetValue(Section, "wolBroadcast", WolBroadcast);
                 writer.SetValue(Section, "timeServer", TimeServer);
                 writer.SetValue(Section, "sensorProvider", SensorProvider);
+                writer.SetValue(Section, "lhmHttpUrl", LhmHttpUrl);
             }
         }
     }
