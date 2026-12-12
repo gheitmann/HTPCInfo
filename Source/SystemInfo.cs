@@ -123,6 +123,11 @@ namespace HTPCInfo
         internal bool SensorsAvailable;
         internal string SensorProviderError = string.Empty;
 
+        // Temperatures of every drive found in the LibreHardwareMonitor data.json.
+        // The skin has a single HDD field, so the hottest drive is reported there.
+        internal List<KeyValuePair<string, double>> StorageTemperatures = new List<KeyValuePair<string, double>>();
+        internal string SensorTemperatureHD0Source = string.Empty;
+
         internal string ReportText = string.Empty;
     }
 

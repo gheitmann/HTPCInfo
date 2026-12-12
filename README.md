@@ -23,6 +23,9 @@ keep working.
   left for LHM 0.9.5 and later, because those versions no longer publish a WMI
   namespace; set it to `LHM HTTP (data.json)` in the plugin settings and start
   the "Remote Web Server" in LHM (default `http://localhost:8085/data.json`).
+  LHM reports every drive separately; the plugin collects all of them and
+  publishes the hottest one in `#HTPCInfo.SensorTemperatureHD0`, because the
+  skin has a single HDD field.
 - **TV Server:** connection state, server name/IP, card count, card name/type/
   enabled/signal/recording/timeshifting/EPG state, and up to three streaming
   clients.

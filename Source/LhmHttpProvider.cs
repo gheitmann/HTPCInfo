@@ -126,6 +126,8 @@ namespace HTPCInfo
             string text = GetString(node, "Text");
             string here = string.IsNullOrEmpty(text) ? path : (path.Length == 0 ? text : path + "/" + text);
             string value = GetString(node, "Value");
+            bool isStorage = string.Equals(group, "storage", StringComparison.Ordinal)
+                || IsStorageNode(GetString(node, "ImageURL"), text, node);
 
             if (!string.IsNullOrEmpty(value))
             {
@@ -153,6 +155,10 @@ namespace HTPCInfo
                 {
                     childGroup = "voltage";
                 }
+            }
+            if (isStorage)
+            {
+                childGroup = "storage";
             }
 
             object children;
@@ -192,7 +198,65 @@ namespace HTPCInfo
                 case "voltage":
                     any |= SensorProvider.ApplyVoltage(snapshot, name, value);
                     break;
+                case "storage":
+                    any |= SensorProvider.ApplyStorageTemperature(snapshot, name, value, path);
+                    break;
             }
+        }
+
+        /// <summary>
+        /// LibreHardwareMonitor lists every drive as its own node below "Storage" (or directly
+        /// below the computer). Drive model names like "WDC WD40EFRX" contain none of the
+        /// keywords used for the other sensors, so the node is recognised by its icon, its
+        /// name or the storage specific children it carries.
+        /// </summary>
+        private static bool IsStorageNode(string imageUrl, string text, Dictionary<string, object> node)
+        {
+            string image = (imageUrl ?? string.Empty).ToLowerInvariant();
+            if (image.Contains("hdd") || image.Contains("ssd") || image.Contains("nvme"))
+            {
+                return true;
+            }
+
+            string name = (text ?? string.Empty).ToLowerInvariant();
+            if (name == "storage" || name.Contains("hard disk") || name.Contains("harddisk"))
+            {
+                return true;
+            }
+
+            object children;
+            if (node.TryGetValue("Children", out children))
+            {
+                List<object> list = children as List<object>;
+                if (list != null)
+                {
+                    bool looksLikeChip = name.Contains("cpu") || name.Contains("gpu") || name.Contains("nvidia")
+                        || name.Contains("radeon") || name.Contains("geforce") || name.Contains("mainboard")
+                        || name.Contains("motherboard") || name.Contains("superio") || name.Contains("nuvoton")
+                        || name.Contains("battery");
+                    foreach (object item in list)
+                    {
+                        Dictionary<string, object> child = item as Dictionary<string, object>;
+                        if (child == null)
+                        {
+                            continue;
+                        }
+                        string childText = GetString(child, "Text").ToLowerInvariant();
+                        if (childText == "used space" || childText == "read activity"
+                            || childText == "write activity" || childText == "total activity")
+                        {
+                            return true;
+                        }
+                        // A drive carries a single "Temperature" sensor of its own; mainboards
+                        // and GPUs group theirs below a "Temperatures" node instead.
+                        if (childText == "temperature" && !looksLikeChip)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         private static string GuessKind(string raw, string path)

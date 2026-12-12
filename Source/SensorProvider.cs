@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
 
@@ -48,6 +49,7 @@ namespace HTPCInfo
             }
 
             snapshot.SensorsAvailable = any;
+            FinalizeStorageTemperature(snapshot);
         }
 
         private static bool ReadHardwareMonitor(SystemSnapshot snapshot, string scope)
@@ -189,7 +191,91 @@ namespace HTPCInfo
             {
                 snapshot.SensorVoltageBattery = formatted;
             }
+            else if (IsStandbyRail(lower))
+            {
+                // SuperIO chips usually expose the 3.3 V standby rail simply as "VSB".
+                snapshot.SensorVoltageVSB3V = formatted;
+            }
             return true;
+        }
+
+        /// <summary>
+        /// True for "VSB", "+3.3V VSB" or "3VSB", false for the 5 V standby rail ("+5V VSB"/"5VSB").
+        /// </summary>
+        private static bool IsStandbyRail(string lower)
+        {
+            string compact = lower.Replace(" ", string.Empty).Replace("+", string.Empty).Replace(".", string.Empty);
+            if (!compact.Contains("vsb") && !compact.Contains("vstb"))
+            {
+                return false;
+            }
+            return !compact.Contains("5vsb") && !compact.StartsWith("5v");
+        }
+
+        /// <summary>
+        /// Collects the temperature sensors of all drives (LibreHardwareMonitor keeps them
+        /// below a node per drive). The skin only has one HDD field, so the hottest drive
+        /// is reported there; see FinalizeStorageTemperature.
+        /// </summary>
+        internal static bool ApplyStorageTemperature(SystemSnapshot snapshot, string name, double value, string context)
+        {
+            string lower = (name ?? string.Empty).ToLowerInvariant();
+            if (!lower.Contains("temperature") || value <= 0 || value > 120)
+            {
+                return false;
+            }
+            snapshot.StorageTemperatures.Add(new KeyValuePair<string, double>(DriveNameFromContext(context), value));
+            return true;
+        }
+
+        /// <summary>
+        /// Picks the hottest drive once all sensors have been read. An explicit HDD match
+        /// from the keyword path wins, so nothing is overwritten there.
+        /// </summary>
+        internal static void FinalizeStorageTemperature(SystemSnapshot snapshot)
+        {
+            if (snapshot == null || snapshot.StorageTemperatures.Count == 0
+                || !string.IsNullOrEmpty(snapshot.SensorTemperatureHD0))
+            {
+                return;
+            }
+
+            double hottest = double.MinValue;
+            string drive = string.Empty;
+            foreach (KeyValuePair<string, double> entry in snapshot.StorageTemperatures)
+            {
+                if (entry.Value > hottest)
+                {
+                    hottest = entry.Value;
+                    drive = entry.Key;
+                }
+            }
+            if (hottest == double.MinValue)
+            {
+                return;
+            }
+
+            snapshot.SensorTemperatureHD0 = hottest.ToString("0.0", CultureInfo.InvariantCulture) + " \u00B0C";
+            snapshot.SensorTemperatureHD0Source = drive;
+        }
+
+        private static string DriveNameFromContext(string context)
+        {
+            if (string.IsNullOrEmpty(context))
+            {
+                return string.Empty;
+            }
+            string[] parts = context.Split('/');
+            for (int i = parts.Length - 1; i >= 0; i--)
+            {
+                string part = parts[i].Trim();
+                if (part.Length == 0 || part.Equals("Temperature", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                return part;
+            }
+            return context;
         }
 
         private static bool ReadAcpi(SystemSnapshot snapshot)
