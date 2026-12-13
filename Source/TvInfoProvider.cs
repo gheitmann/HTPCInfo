@@ -112,45 +112,32 @@ namespace HTPCInfo
                 {
                 }
 
-                try
-                {
-                    object clients = ReadMember(controllerType, controller, "StreamingClients");
-                    IEnumerable clientList = clients as IEnumerable;
-                    if (clientList != null)
-                    {
-                        foreach (object client in clientList)
-                        {
-                            if (client == null)
-                            {
-                                continue;
-                            }
-                            Type clientType = client.GetType();
-                            TvClientStat stat = new TvClientStat();
-                            stat.Stream = GetString(clientType, client, "StreamName");
-                            stat.IpAddress = GetString(clientType, client, "IpAdress");
-                            stat.Name = GetString(clientType, client, "Description");
-                            // RtspClient.Description ist oft leer; ohne Ersatznamen
-                            // blendet der Skin die Zeile aus (visible-Pruefung).
-                            if (string.IsNullOrEmpty(stat.Name))
-                            {
-                                stat.Name = !string.IsNullOrEmpty(stat.Stream) ? stat.Stream : stat.IpAddress;
-                            }
-                            stat.Active = GetBool(clientType, client, "IsActive");
-                            result.Clients.Add(stat);
-                            if (result.Clients.Count >= MaxClients)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                }
-                catch
-                {
-                }
-
                 if (result.Connected)
                 {
                     ReadCards(controllerType, controller, result);
+                }
+
+                // RTSP-Clients zuerst (sie tragen eine echte IP), danach die
+                // Timeshift-Benutzer als Quelle fuer lokale Wiedergabe.
+                ReadRtspClients(controllerType, controller, result);
+                if (result.Clients.Count == 0)
+                {
+                    ReadTimeshiftClients(controllerType, controller, result);
+                }
+
+                // Ohne RTSP-Client ist ActiveStreams 0, obwohl eine Zeitversetzung
+                // laeuft - die Kopfzeile im Skin zeigt sonst "(0)" neben Clients.
+                if (result.ActiveStreams == 0)
+                {
+                    int shifting = 0;
+                    foreach (TvDeviceStat device in result.Devices)
+                    {
+                        if (device.TimeShifting)
+                        {
+                            shifting++;
+                        }
+                    }
+                    result.ActiveStreams = shifting;
                 }
             }
             catch
@@ -294,6 +281,153 @@ namespace HTPCInfo
                     }
 
                     result.Devices.Add(device);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // IController.StreamingClients kommt aus RtspStreaming.Clients. Dieser
+        // Getter verwirft jeden Client, dessen Streamname sich nicht in der
+        // internen Tabelle aufloesen laesst, und listet nur RTSP-Clients:
+        // Wiedergabe auf dem Server selbst laeuft ohne RTSP und erscheint dort
+        // nie (TVLibrary/Streaming/RtspStreaming.cs, Clients-Getter).
+        private static void ReadRtspClients(Type controllerType, object controller, TvCache result)
+        {
+            try
+            {
+                object clients = ReadMember(controllerType, controller, "StreamingClients");
+                IEnumerable clientList = clients as IEnumerable;
+                if (clientList == null)
+                {
+                    return;
+                }
+                foreach (object client in clientList)
+                {
+                    if (client == null)
+                    {
+                        continue;
+                    }
+                    Type clientType = client.GetType();
+                    TvClientStat stat = new TvClientStat();
+                    stat.Stream = GetString(clientType, client, "StreamName");
+                    stat.IpAddress = GetString(clientType, client, "IpAdress");
+                    stat.Name = GetString(clientType, client, "Description");
+                    // RtspClient.Description ist oft leer; ohne Ersatznamen
+                    // blendet der Skin die Zeile aus (visible-Pruefung).
+                    if (string.IsNullOrEmpty(stat.Name))
+                    {
+                        stat.Name = !string.IsNullOrEmpty(stat.Stream) ? stat.Stream : stat.IpAddress;
+                    }
+                    stat.Active = GetBool(clientType, client, "IsActive");
+                    result.Clients.Add(stat);
+                    if (result.Clients.Count >= MaxClients)
+                    {
+                        break;
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // MediaPortal baut seine Liste "TV-Streams" (TvPlugin/TVHome.cs,
+        // OnActiveStreams) aus den Timeshift-Benutzern je Karte, nicht aus den
+        // RTSP-Clients. Diese Quelle traegt auch die Wiedergabe auf dem Server
+        // selbst, dort gibt es keinen RTSP-Client und damit keine Client-IP.
+        private static void ReadTimeshiftClients(Type controllerType, object controller, TvCache result)
+        {
+            try
+            {
+                Type userInterface = Type.GetType("TvControl.IUser, TvControl");
+                if (controllerType == null || userInterface == null)
+                {
+                    return;
+                }
+
+                Type byRefUser = userInterface.MakeByRefType();
+                MethodInfo cardIdMethod = controllerType.GetMethod("CardId", new Type[] { typeof(int) });
+                MethodInfo isCardInUse = controllerType.GetMethod("IsCardInUse", new Type[] { typeof(int), byRefUser });
+                MethodInfo isTimeShifting = controllerType.GetMethod("IsTimeShifting", new Type[] { byRefUser });
+                MethodInfo isRecording = controllerType.GetMethod("IsRecording", new Type[] { byRefUser });
+                MethodInfo currentChannel = controllerType.GetMethod("CurrentChannelName", new Type[] { byRefUser });
+                if (isCardInUse == null)
+                {
+                    return;
+                }
+
+                int count = 0;
+                object countValue = ReadMember(controllerType, controller, "Cards");
+                if (countValue != null)
+                {
+                    count = Convert.ToInt32(countValue);
+                }
+
+                for (int i = 0; i < count && result.Clients.Count < MaxClients; i++)
+                {
+                    int cardId;
+                    try
+                    {
+                        if (cardIdMethod == null)
+                        {
+                            continue;
+                        }
+                        cardId = Convert.ToInt32(cardIdMethod.Invoke(controller, new object[] { i }));
+                    }
+                    catch
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        object[] args = new object[] { cardId, null };
+                        object inUse = isCardInUse.Invoke(controller, args);
+                        object user = args[1];
+                        if (!(inUse is bool) || !(bool)inUse || user == null)
+                        {
+                            continue;
+                        }
+
+                        bool timeShifting = false;
+                        bool recording = false;
+                        if (isTimeShifting != null)
+                        {
+                            object value = isTimeShifting.Invoke(controller, new object[] { user });
+                            timeShifting = value is bool && (bool)value;
+                        }
+                        if (isRecording != null)
+                        {
+                            object value = isRecording.Invoke(controller, new object[] { user });
+                            recording = value is bool && (bool)value;
+                        }
+                        if (!timeShifting && !recording)
+                        {
+                            continue;
+                        }
+
+                        TvClientStat stat = new TvClientStat();
+                        stat.Name = GetString(userInterface, user, "Name");
+                        if (string.IsNullOrEmpty(stat.Name))
+                        {
+                            stat.Name = "MediaPortal";
+                        }
+                        if (currentChannel != null)
+                        {
+                            object value = currentChannel.Invoke(controller, new object[] { user });
+                            stat.Stream = value == null ? string.Empty : value.ToString();
+                        }
+                        // Kein RTSP-Client beteiligt: die Wiedergabe laeuft auf
+                        // dem Server selbst, eine Client-IP gibt es nicht.
+                        stat.IpAddress = "lokal";
+                        stat.Active = true;
+                        result.Clients.Add(stat);
+                    }
+                    catch
+                    {
+                    }
                 }
             }
             catch
