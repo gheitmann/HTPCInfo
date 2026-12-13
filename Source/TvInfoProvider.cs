@@ -125,8 +125,20 @@ namespace HTPCInfo
                     ReadTimeshiftClients(controllerType, controller, result);
                 }
 
-                // Ohne RTSP-Client ist ActiveStreams 0, obwohl eine Zeitversetzung
-                // laeuft - die Kopfzeile im Skin zeigt sonst "(0)" neben Clients.
+                // Der Zaehler neben "TV-Clients" muss die tatsaechlich
+                // gelisteten Clients zeigen. IController.ActiveStreams zaehlt
+                // nur RTSP-Streams (bei lokaler Wiedergabe 0), und die Zahl der
+                // zeitversetzten Karten ist zu klein, sobald eine Karte
+                // zusaetzlich aufnimmt oder zwei Benutzer auf einer Karte
+                // arbeiten: zwei Clients (Live-TV + Aufnahme) ergaben "1".
+                if (result.ActiveStreams < result.Clients.Count)
+                {
+                    result.ActiveStreams = result.Clients.Count;
+                }
+
+                // Letzte Rueckfallebene, wenn gar keine Clients aufgeloest
+                // werden konnten: die zeitversetzten Karten zaehlen, damit die
+                // Kopfzeile nicht "(0)" zeigt, obwohl ein Stream laeuft.
                 if (result.ActiveStreams == 0)
                 {
                     int shifting = 0;
@@ -279,6 +291,7 @@ namespace HTPCInfo
                     {
                         device.Recording = GetBool(cardType, card, "IsRecording");
                     }
+                    device.State = BuildState(device.TimeShifting, device.Recording, device.GrabbingEpg);
 
                     result.Devices.Add(device);
                 }
@@ -423,6 +436,7 @@ namespace HTPCInfo
                         // dem Server selbst, eine Client-IP gibt es nicht.
                         stat.IpAddress = "lokal";
                         stat.Active = true;
+                        stat.State = BuildState(timeShifting, recording, false);
                         result.Clients.Add(stat);
                     }
                     catch
@@ -433,6 +447,27 @@ namespace HTPCInfo
             catch
             {
             }
+        }
+
+        // Kurzes Praefix fuer Karten- und Client-Zeilen, damit in der Liste
+        // erkennbar ist, was die Karte gerade tut. Reihenfolge wie in der
+        // Anzeige: Timeshift, Aufnahme, EPG.
+        private static string BuildState(bool timeShifting, bool recording, bool grabbingEpg)
+        {
+            string state = string.Empty;
+            if (timeShifting)
+            {
+                state += "TV: ";
+            }
+            if (recording)
+            {
+                state += "Rec: ";
+            }
+            if (grabbingEpg)
+            {
+                state += "EPG: ";
+            }
+            return state;
         }
 
         private static string FriendlyCardType(string value)

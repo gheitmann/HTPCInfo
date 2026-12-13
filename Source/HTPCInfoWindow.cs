@@ -245,7 +245,11 @@ namespace HTPCInfo
                 if (i < snapshot.TvDevices.Count)
                 {
                     TvDeviceStat device = snapshot.TvDevices[i];
-                    Set(prefix + "Name", device.Name);
+                    // State steht als Praefix bereits im Namen ("TV: ", "Rec: ",
+                    // "EPG: "), damit vorhandene Skin-Dateien ihn ohne Aenderung
+                    // zeigen; State liefert denselben Marker separat.
+                    Set(prefix + "State", device.State);
+                    Set(prefix + "Name", device.State + device.Name);
                     Set(prefix + "Type", device.Type);
                     Set(prefix + "Channel", device.Channel);
                     Set(prefix + "Enabled", device.Enabled ? "true" : "false");
@@ -257,6 +261,7 @@ namespace HTPCInfo
                 }
                 else
                 {
+                    Set(prefix + "State", string.Empty);
                     Set(prefix + "Name", string.Empty);
                     Set(prefix + "Type", string.Empty);
                     Set(prefix + "Channel", string.Empty);
@@ -275,13 +280,15 @@ namespace HTPCInfo
                 if (i < snapshot.TvClients.Count)
                 {
                     TvClientStat client = snapshot.TvClients[i];
-                    Set(prefix + "Name", client.Name);
+                    Set(prefix + "State", client.State);
+                    Set(prefix + "Name", client.State + client.Name);
                     Set(prefix + "IPAddress", client.IpAddress);
                     Set(prefix + "Active", client.Active ? "true" : "false");
                     Set(prefix + "Stream", client.Stream);
                 }
                 else
                 {
+                    Set(prefix + "State", string.Empty);
                     Set(prefix + "Name", string.Empty);
                     Set(prefix + "IPAddress", string.Empty);
                     Set(prefix + "Active", "false");

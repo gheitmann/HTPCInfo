@@ -30,6 +30,7 @@ namespace HTPCInfo
         internal string Name = string.Empty;
         internal string Type = string.Empty;
         internal string Channel = string.Empty;
+        internal string State = string.Empty;
         internal bool Enabled;
         internal int SignalLevel;
         internal int SignalQuality;
@@ -42,6 +43,7 @@ namespace HTPCInfo
     {
         internal string Name = string.Empty;
         internal string IpAddress = string.Empty;
+        internal string State = string.Empty;
         internal bool Active;
         internal string Stream = string.Empty;
     }
@@ -736,7 +738,7 @@ namespace HTPCInfo
             for (int i = 0; i < snapshot.TvDevices.Count && i < 4; i++)
             {
                 TvDeviceStat device = snapshot.TvDevices[i];
-                text.AppendLine("TV card " + (i + 1) + ": " + device.Name + "  " + device.Type +
+                text.AppendLine("TV card " + (i + 1) + ": " + device.State + device.Name + "  " + device.Type +
                                 "  enabled=" + device.Enabled +
                                 "  signal=" + device.SignalLevel + "/" + device.SignalQuality +
                                 "  recording=" + device.Recording +
@@ -746,7 +748,7 @@ namespace HTPCInfo
             for (int i = 0; i < snapshot.TvClients.Count && i < 3; i++)
             {
                 TvClientStat client = snapshot.TvClients[i];
-                text.AppendLine("TV client " + (i + 1) + ": " + client.Name + "  " +
+                text.AppendLine("TV client " + (i + 1) + ": " + client.State + client.Name + "  " +
                                 client.IpAddress + "  active=" + client.Active + "  " + client.Stream);
             }
             text.AppendLine();
