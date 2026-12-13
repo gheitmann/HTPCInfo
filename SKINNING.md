@@ -120,6 +120,8 @@ contains a section-specific multi-line report for a `textboxscrollup` control.
 #HTPCInfo.TVDevice1State … TVDevice4State
 #HTPCInfo.TVDevice1Name … TVDevice4Name
 #HTPCInfo.TVDevice1Type … TVDevice4Type
+#HTPCInfo.TVDevice1Channel … TVDevice4Channel
+#HTPCInfo.TVDevice1ChannelName … TVDevice4ChannelName
 #HTPCInfo.TVDevice1Enabled … TVDevice4Enabled
 #HTPCInfo.TVDevice1SignalLevel … TVDevice4SignalLevel
 #HTPCInfo.TVDevice1SignalQuality … TVDevice4SignalQuality
@@ -131,12 +133,20 @@ contains a section-specific multi-line report for a `textboxscrollup` control.
 #HTPCInfo.TVClient1IPAddress … TVClient3IPAddress
 #HTPCInfo.TVClient1Active … TVClient3Active
 #HTPCInfo.TVClient1Stream … TVClient3Stream
+#HTPCInfo.TVClient1StreamName … TVClient3StreamName
 
 State markers (`TVDevice…State`, `TVClient…State`) hold the short prefix
 `TV: ` (timeshift), `Rec: ` (recording) and `EPG: ` (EPG grab), combined in that
-order when several apply, empty when the card/client is idle. The same prefix is
-already part of `TVDevice…Name` / `TVClient…Name`, so existing skin labels show
-it without changes; do not put `State` in front of `Name` a second time.
+order when several apply, empty when the card/client is idle. The marker belongs
+in front of the channel/stream name, not in front of the device name, so
+`TVDevice…Name` and `TVClient…Name` are plain and `TVDevice…Channel` /
+`TVClient…Stream` already carry it:
+`#HTPCInfo.TVDevice1Name (#HTPCInfo.TVDevice1Type) Signal: 95/100 #HTPCInfo.TVDevice1Channel`
+renders as `Hauppauge WinTV-dualHD (DVB-C) Signal: 95/100 TV: Das Erste HD`.
+Use `TVDevice…ChannelName` / `TVClient…StreamName` (raw name, no marker) plus
+`…State` when a skin needs its own wording; then do not add the marker twice.
+When a card has no channel (EPG grab only), `Channel` stays empty on purpose -
+a lone `TV: ` at the end of the line would be noise.
 `#HTPCInfo.TVActiveStreams` counts the listed clients (RTSP streams or local
 timeshift/recording users), not the time shifting cards.
 

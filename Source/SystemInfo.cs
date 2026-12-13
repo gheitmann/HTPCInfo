@@ -738,18 +738,19 @@ namespace HTPCInfo
             for (int i = 0; i < snapshot.TvDevices.Count && i < 4; i++)
             {
                 TvDeviceStat device = snapshot.TvDevices[i];
-                text.AppendLine("TV card " + (i + 1) + ": " + device.State + device.Name + "  " + device.Type +
+                text.AppendLine("TV card " + (i + 1) + ": " + device.Name + "  " + device.Type +
                                 "  enabled=" + device.Enabled +
                                 "  signal=" + device.SignalLevel + "/" + device.SignalQuality +
                                 "  recording=" + device.Recording +
                                 "  timeshift=" + device.TimeShifting +
-                                (string.IsNullOrEmpty(device.Channel) ? string.Empty : "  channel=" + device.Channel));
+                                (string.IsNullOrEmpty(device.Channel) ? string.Empty : "  channel=" + device.State + device.Channel));
             }
             for (int i = 0; i < snapshot.TvClients.Count && i < 3; i++)
             {
                 TvClientStat client = snapshot.TvClients[i];
-                text.AppendLine("TV client " + (i + 1) + ": " + client.State + client.Name + "  " +
-                                client.IpAddress + "  active=" + client.Active + "  " + client.Stream);
+                text.AppendLine("TV client " + (i + 1) + ": " + client.Name + "  " +
+                                client.IpAddress + "  active=" + client.Active +
+                                (string.IsNullOrEmpty(client.Stream) ? string.Empty : "  " + client.State + client.Stream));
             }
             text.AppendLine();
             text.AppendLine("Disk I/O: read " + FormatRate(snapshot.DiskReadBytesPerSecond) +

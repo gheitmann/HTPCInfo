@@ -245,13 +245,16 @@ namespace HTPCInfo
                 if (i < snapshot.TvDevices.Count)
                 {
                     TvDeviceStat device = snapshot.TvDevices[i];
-                    // State steht als Praefix bereits im Namen ("TV: ", "Rec: ",
-                    // "EPG: "), damit vorhandene Skin-Dateien ihn ohne Aenderung
-                    // zeigen; State liefert denselben Marker separat.
+                    // Der State-Marker ("TV: ", "Rec: ", "EPG: ") steht vor dem
+                    // Kanal- bzw. Streamnamen, nicht vor dem Geraetenamen:
+                    // "<Karte> (DVB-C) Signal: 95/100 TV: Das Erste HD".
+                    // Name/ChannelName bleiben sauber, damit Skins selbst
+                    // zusammensetzen koennen.
                     Set(prefix + "State", device.State);
-                    Set(prefix + "Name", device.State + device.Name);
+                    Set(prefix + "Name", device.Name);
                     Set(prefix + "Type", device.Type);
-                    Set(prefix + "Channel", device.Channel);
+                    Set(prefix + "Channel", WithState(device.State, device.Channel));
+                    Set(prefix + "ChannelName", device.Channel);
                     Set(prefix + "Enabled", device.Enabled ? "true" : "false");
                     Set(prefix + "SignalLevel", device.SignalLevel.ToString(CultureInfo.InvariantCulture));
                     Set(prefix + "SignalQuality", device.SignalQuality.ToString(CultureInfo.InvariantCulture));
@@ -265,6 +268,7 @@ namespace HTPCInfo
                     Set(prefix + "Name", string.Empty);
                     Set(prefix + "Type", string.Empty);
                     Set(prefix + "Channel", string.Empty);
+                    Set(prefix + "ChannelName", string.Empty);
                     Set(prefix + "Enabled", "false");
                     Set(prefix + "SignalLevel", "0");
                     Set(prefix + "SignalQuality", "0");
@@ -281,10 +285,12 @@ namespace HTPCInfo
                 {
                     TvClientStat client = snapshot.TvClients[i];
                     Set(prefix + "State", client.State);
-                    Set(prefix + "Name", client.State + client.Name);
+                    Set(prefix + "Name", client.Name);
                     Set(prefix + "IPAddress", client.IpAddress);
                     Set(prefix + "Active", client.Active ? "true" : "false");
-                    Set(prefix + "Stream", client.Stream);
+                    // Marker vor dem Streamnamen: "<Client> (lokal) TV: Kanal".
+                    Set(prefix + "Stream", WithState(client.State, client.Stream));
+                    Set(prefix + "StreamName", client.Stream);
                 }
                 else
                 {
@@ -293,6 +299,7 @@ namespace HTPCInfo
                     Set(prefix + "IPAddress", string.Empty);
                     Set(prefix + "Active", "false");
                     Set(prefix + "Stream", string.Empty);
+                    Set(prefix + "StreamName", string.Empty);
                 }
             }
 
@@ -578,6 +585,18 @@ namespace HTPCInfo
         private void SetSensor(string name, string value)
         {
             Set(name, string.IsNullOrEmpty(value) ? "n/a" : value);
+        }
+
+        // Setzt den State-Marker vor den Kanal-/Streamnamen. Fehlt der Name,
+        // bleibt das Feld leer - ein einzelnes "TV: " am Zeilenende waere nur
+        // Rauschen.
+        private static string WithState(string state, string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+            return string.IsNullOrEmpty(state) ? value : state + value;
         }
 
         private string T(string de, string en)
