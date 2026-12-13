@@ -7,11 +7,15 @@ namespace HTPCInfo
 {
     internal static class TvInfoProvider
     {
+        private const int MaxDevices = 4;
+        private const int MaxClients = 3;
+
         private sealed class TvCache
         {
             internal bool Connected;
             internal string Description = string.Empty;
             internal string IpAddress = string.Empty;
+            internal int ActiveStreams;
             internal List<TvDeviceStat> Devices = new List<TvDeviceStat>();
             internal List<TvClientStat> Clients = new List<TvClientStat>();
             internal string ClientState = "Disconnected";
@@ -37,6 +41,7 @@ namespace HTPCInfo
             snapshot.TvServerConnected = value.Connected;
             snapshot.TvServerDescription = value.Description;
             snapshot.TvServerIpAddress = value.IpAddress;
+            snapshot.TvActiveStreams = value.ActiveStreams;
             snapshot.TvClientConnectionState = value.ClientState;
             snapshot.TvDevices = value.Devices;
             snapshot.TvClients = value.Clients;
@@ -64,48 +69,88 @@ namespace HTPCInfo
                 {
                     return result;
                 }
-                Type controllerType = controller.GetType();
-                object addresses = controllerType.GetProperty("ServerIpAdresses").GetValue(controller, null);
-                IEnumerable addressList = addresses as IEnumerable;
-                if (addressList != null)
+
+                // Wichtig: controller.GetType() liefert beim Remoting-Proxy nur
+                // "System.MarshalByRefObject" - dort sind ServerIpAdresses und
+                // StreamingClients nicht deklariert. Property-Lookup und Aufruf
+                // muessen ueber das Interface TvControl.IController laufen.
+                Type controllerType = Type.GetType("TvControl.IController, TvControl");
+                if (controllerType == null)
                 {
-                    foreach (object address in addressList)
+                    controllerType = controller.GetType();
+                }
+
+                try
+                {
+                    object addresses = ReadMember(controllerType, controller, "ServerIpAdresses");
+                    IEnumerable addressList = addresses as IEnumerable;
+                    if (addressList != null)
                     {
-                        if (address != null)
+                        foreach (object address in addressList)
                         {
-                            result.IpAddress = address.ToString();
-                            break;
+                            if (address != null)
+                            {
+                                result.IpAddress = address.ToString();
+                                break;
+                            }
                         }
                     }
                 }
-
-                object clients = controllerType.GetProperty("StreamingClients").GetValue(controller, null);
-                IEnumerable clientList = clients as IEnumerable;
-                if (clientList != null)
+                catch
                 {
-                    foreach (object client in clientList)
+                }
+
+                try
+                {
+                    object streams = ReadMember(controllerType, controller, "ActiveStreams");
+                    if (streams != null)
                     {
-                        if (client == null)
+                        result.ActiveStreams = Convert.ToInt32(streams);
+                    }
+                }
+                catch
+                {
+                }
+
+                try
+                {
+                    object clients = ReadMember(controllerType, controller, "StreamingClients");
+                    IEnumerable clientList = clients as IEnumerable;
+                    if (clientList != null)
+                    {
+                        foreach (object client in clientList)
                         {
-                            continue;
-                        }
-                        Type clientType = client.GetType();
-                        TvClientStat stat = new TvClientStat();
-                        stat.Name = GetString(clientType, client, "Description");
-                        stat.IpAddress = GetString(clientType, client, "IpAdress");
-                        stat.Active = GetBool(clientType, client, "IsActive");
-                        stat.Stream = GetString(clientType, client, "StreamName");
-                        result.Clients.Add(stat);
-                        if (result.Clients.Count >= 3)
-                        {
-                            break;
+                            if (client == null)
+                            {
+                                continue;
+                            }
+                            Type clientType = client.GetType();
+                            TvClientStat stat = new TvClientStat();
+                            stat.Stream = GetString(clientType, client, "StreamName");
+                            stat.IpAddress = GetString(clientType, client, "IpAdress");
+                            stat.Name = GetString(clientType, client, "Description");
+                            // RtspClient.Description ist oft leer; ohne Ersatznamen
+                            // blendet der Skin die Zeile aus (visible-Pruefung).
+                            if (string.IsNullOrEmpty(stat.Name))
+                            {
+                                stat.Name = !string.IsNullOrEmpty(stat.Stream) ? stat.Stream : stat.IpAddress;
+                            }
+                            stat.Active = GetBool(clientType, client, "IsActive");
+                            result.Clients.Add(stat);
+                            if (result.Clients.Count >= MaxClients)
+                            {
+                                break;
+                            }
                         }
                     }
+                }
+                catch
+                {
                 }
 
                 if (result.Connected)
                 {
-                    ReadCards(result);
+                    ReadCards(controllerType, controller, result);
                 }
             }
             catch
@@ -114,33 +159,70 @@ namespace HTPCInfo
             return result;
         }
 
-        private static void ReadCards(TvCache result)
+        private static void ReadCards(Type controllerType, object controller, TvCache result)
         {
             try
             {
                 Type serverType = Type.GetType("TvControl.TvServer, TvControl");
                 Type userType = Type.GetType("TvControl.User, TvControl");
-                if (serverType == null || userType == null)
+                Type userInterface = Type.GetType("TvControl.IUser, TvControl");
+                Type cardType = Type.GetType("TvControl.VirtualCard, TvControl");
+                if (serverType == null || userType == null || userInterface == null || cardType == null || controllerType == null)
                 {
                     return;
                 }
 
-                object server = Activator.CreateInstance(serverType);
-                object user = Activator.CreateInstance(userType);
-                SetProperty(userType, user, "Name", "HTPCInfo");
-                SetProperty(userType, user, "IsAdmin", true);
-                SetProperty(userType, user, "Priority", (int?)0);
-
                 int count = 0;
-                object countValue = serverType.GetProperty("Count").GetValue(server, null);
-                if (countValue != null)
+                try
                 {
-                    count = Convert.ToInt32(countValue);
+                    object countValue = ReadMember(controllerType, controller, "Cards");
+                    if (countValue != null)
+                    {
+                        count = Convert.ToInt32(countValue);
+                    }
+                }
+                catch
+                {
                 }
 
+                Type byRefUser = userInterface.MakeByRefType();
+                MethodInfo cardIdMethod = controllerType.GetMethod("CardId", new Type[] { typeof(int) });
+                MethodInfo isCardInUse = controllerType.GetMethod("IsCardInUse", new Type[] { typeof(int), byRefUser });
+                MethodInfo isTimeShifting = controllerType.GetMethod("IsTimeShifting", new Type[] { byRefUser });
+                MethodInfo isRecording = controllerType.GetMethod("IsRecording", new Type[] { byRefUser });
+                MethodInfo currentChannel = controllerType.GetMethod("CurrentChannelName", new Type[] { byRefUser });
+
+                object server = Activator.CreateInstance(serverType);
                 MethodInfo cardByIndex = serverType.GetMethod("CardByIndex");
-                for (int i = 0; i < count && result.Devices.Count < 4; i++)
+
+                for (int i = 0; i < count && result.Devices.Count < MaxDevices; i++)
                 {
+                    int cardId = -1;
+                    try
+                    {
+                        if (cardIdMethod != null)
+                        {
+                            cardId = Convert.ToInt32(cardIdMethod.Invoke(controller, new object[] { i }));
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    object user = Activator.CreateInstance(userType);
+                    SetProperty(userType, user, "Name", "HTPCInfo");
+                    SetProperty(userType, user, "IsAdmin", true);
+                    SetProperty(userType, user, "Priority", (int?)0);
+                    // TvServer.CardByIndex ignoriert den Index und liefert eine
+                    // VirtualCard, die an User.CardId gebunden ist (TvServer.cs
+                    // Z.149-155; VirtualCard liest ihre Properties ueber
+                    // User.CardId). Ohne diese Zeile kommt eine leere Karte mit
+                    // Id -1, Typ "Analog", leerem Namen und Signal 0/0 zurueck.
+                    if (cardId >= 0)
+                    {
+                        SetProperty(userType, user, "CardId", cardId);
+                    }
+
                     object card = null;
                     try
                     {
@@ -154,16 +236,63 @@ namespace HTPCInfo
                     {
                         continue;
                     }
-                    Type cardType = card.GetType();
+
                     TvDeviceStat device = new TvDeviceStat();
                     device.Name = GetString(cardType, card, "Name");
+                    if (string.IsNullOrEmpty(device.Name))
+                    {
+                        device.Name = "Karte " + (i + 1).ToString();
+                    }
                     device.Type = FriendlyCardType(GetString(cardType, card, "Type"));
                     device.Enabled = GetBool(cardType, card, "Enabled");
                     device.SignalLevel = GetInt(cardType, card, "SignalLevel");
                     device.SignalQuality = GetInt(cardType, card, "SignalQuality");
-                    device.Recording = GetBool(cardType, card, "IsRecording");
-                    device.TimeShifting = GetBool(cardType, card, "IsTimeShifting");
                     device.GrabbingEpg = GetBool(cardType, card, "IsGrabbingEpg");
+
+                    // Timeshift/Aufnahme haengen an der Benutzersitzung auf dem
+                    // Server, nicht am Kartennamen: IsCardInUse liefert den
+                    // tatsaechlich eingetragenen Benutzer, IsTimeShifting und
+                    // IsRecording werten genau diesen aus.
+                    if (cardId >= 0 && isCardInUse != null)
+                    {
+                        try
+                        {
+                            object[] args = new object[] { cardId, null };
+                            object inUse = isCardInUse.Invoke(controller, args);
+                            object lockedUser = args[1];
+                            if (inUse is bool && (bool)inUse && lockedUser != null)
+                            {
+                                if (isTimeShifting != null)
+                                {
+                                    object value = isTimeShifting.Invoke(controller, new object[] { lockedUser });
+                                    device.TimeShifting = value is bool && (bool)value;
+                                }
+                                if (isRecording != null)
+                                {
+                                    object value = isRecording.Invoke(controller, new object[] { lockedUser });
+                                    device.Recording = value is bool && (bool)value;
+                                }
+                                if (currentChannel != null)
+                                {
+                                    object value = currentChannel.Invoke(controller, new object[] { lockedUser });
+                                    device.Channel = value == null ? string.Empty : value.ToString();
+                                }
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
+
+                    if (!device.TimeShifting)
+                    {
+                        device.TimeShifting = GetBool(cardType, card, "IsTimeShifting");
+                    }
+                    if (!device.Recording)
+                    {
+                        device.Recording = GetBool(cardType, card, "IsRecording");
+                    }
+
                     result.Devices.Add(device);
                 }
             }
@@ -181,7 +310,9 @@ namespace HTPCInfo
             switch (value.ToLowerInvariant())
             {
                 case "dvbs": return "DVB-S";
+                case "dvbs2": return "DVB-S2";
                 case "dvbt": return "DVB-T";
+                case "dvbt2": return "DVB-T2";
                 case "dvbc": return "DVB-C";
                 case "dvbi":
                 case "dvbip": return "DVB-IP";
@@ -192,11 +323,26 @@ namespace HTPCInfo
             }
         }
 
+        private static object ReadMember(Type type, object instance, string property)
+        {
+            PropertyInfo info = type.GetProperty(property);
+            if (info == null || info.GetGetMethod() == null)
+            {
+                return null;
+            }
+            return info.GetGetMethod().Invoke(instance, null);
+        }
+
         private static string GetString(Type type, object instance, string property)
         {
             try
             {
-                object value = type.GetProperty(property).GetValue(instance, null);
+                PropertyInfo info = type.GetProperty(property);
+                if (info == null)
+                {
+                    return string.Empty;
+                }
+                object value = info.GetValue(instance, null);
                 return value == null ? string.Empty : value.ToString();
             }
             catch
@@ -209,7 +355,12 @@ namespace HTPCInfo
         {
             try
             {
-                object value = type.GetProperty(property).GetValue(instance, null);
+                PropertyInfo info = type.GetProperty(property);
+                if (info == null)
+                {
+                    return false;
+                }
+                object value = info.GetValue(instance, null);
                 return value is bool && (bool)value;
             }
             catch
@@ -222,7 +373,12 @@ namespace HTPCInfo
         {
             try
             {
-                object value = type.GetProperty(property).GetValue(instance, null);
+                PropertyInfo info = type.GetProperty(property);
+                if (info == null)
+                {
+                    return 0;
+                }
+                object value = info.GetValue(instance, null);
                 return value == null ? 0 : Convert.ToInt32(value);
             }
             catch

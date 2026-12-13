@@ -236,9 +236,10 @@ namespace HTPCInfo
             Set("TVServerDescription", snapshot.TvServerDescription);
             Set("TVServerIPAddress", snapshot.TvServerIpAddress);
             Set("TVClientConnectionState", snapshot.TvClientConnectionState);
+            Set("TVActiveStreams", snapshot.TvActiveStreams.ToString(CultureInfo.InvariantCulture));
             Set("TVDeviceCount", snapshot.TvDevices.Count.ToString(CultureInfo.InvariantCulture));
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
                 string prefix = "TVDevice" + (i + 1).ToString(CultureInfo.InvariantCulture);
                 if (i < snapshot.TvDevices.Count)
@@ -246,6 +247,7 @@ namespace HTPCInfo
                     TvDeviceStat device = snapshot.TvDevices[i];
                     Set(prefix + "Name", device.Name);
                     Set(prefix + "Type", device.Type);
+                    Set(prefix + "Channel", device.Channel);
                     Set(prefix + "Enabled", device.Enabled ? "true" : "false");
                     Set(prefix + "SignalLevel", device.SignalLevel.ToString(CultureInfo.InvariantCulture));
                     Set(prefix + "SignalQuality", device.SignalQuality.ToString(CultureInfo.InvariantCulture));
@@ -257,6 +259,7 @@ namespace HTPCInfo
                 {
                     Set(prefix + "Name", string.Empty);
                     Set(prefix + "Type", string.Empty);
+                    Set(prefix + "Channel", string.Empty);
                     Set(prefix + "Enabled", "false");
                     Set(prefix + "SignalLevel", "0");
                     Set(prefix + "SignalQuality", "0");

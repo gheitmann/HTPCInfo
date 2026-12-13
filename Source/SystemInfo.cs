@@ -29,6 +29,7 @@ namespace HTPCInfo
     {
         internal string Name = string.Empty;
         internal string Type = string.Empty;
+        internal string Channel = string.Empty;
         internal bool Enabled;
         internal int SignalLevel;
         internal int SignalQuality;
@@ -104,6 +105,7 @@ namespace HTPCInfo
         internal bool TvServerConnected;
         internal string TvServerDescription = string.Empty;
         internal string TvServerIpAddress = string.Empty;
+        internal int TvActiveStreams;
         internal string TvClientConnectionState = "Disconnected";
 
         internal string SensorTemperatureCPU1 = string.Empty;
@@ -729,7 +731,8 @@ namespace HTPCInfo
                             "   Battery " + snapshot.SensorVoltageBattery);
             text.AppendLine();
             text.AppendLine("TV server: " + (snapshot.TvServerConnected ? "connected" : "disconnected") +
-                            "   " + snapshot.TvServerDescription + "   " + snapshot.TvServerIpAddress);
+                            "   " + snapshot.TvServerDescription + "   " + snapshot.TvServerIpAddress +
+                            "   active streams: " + snapshot.TvActiveStreams);
             for (int i = 0; i < snapshot.TvDevices.Count && i < 4; i++)
             {
                 TvDeviceStat device = snapshot.TvDevices[i];
@@ -737,7 +740,8 @@ namespace HTPCInfo
                                 "  enabled=" + device.Enabled +
                                 "  signal=" + device.SignalLevel + "/" + device.SignalQuality +
                                 "  recording=" + device.Recording +
-                                "  timeshift=" + device.TimeShifting);
+                                "  timeshift=" + device.TimeShifting +
+                                (string.IsNullOrEmpty(device.Channel) ? string.Empty : "  channel=" + device.Channel));
             }
             for (int i = 0; i < snapshot.TvClients.Count && i < 3; i++)
             {

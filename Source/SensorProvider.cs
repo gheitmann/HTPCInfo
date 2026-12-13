@@ -97,6 +97,11 @@ namespace HTPCInfo
             string lower = name.ToLowerInvariant();
             string where = (context ?? string.Empty).ToLowerInvariant();
 
+            if (IsThresholdTemperature(lower))
+            {
+                return false;
+            }
+
             if (lower.Contains("cpu package") || lower.Contains("package"))
             {
                 snapshot.SensorTemperatureCPUPackage = formatted;
@@ -213,6 +218,22 @@ namespace HTPCInfo
         }
 
         /// <summary>
+        /// Grenzwerte der Platte (Critical/Warning Temperature, Threshold, Limit)
+        /// stehen in data.json unter denselben Knoten wie echte Messwerte und
+        /// haben teils Werte weit ueber der realen Temperatur (z. B. 109 °C).
+        /// </summary>
+        private static bool IsThresholdTemperature(string lowerName)
+        {
+            if (string.IsNullOrEmpty(lowerName) || !lowerName.Contains("temperature"))
+            {
+                return false;
+            }
+            return lowerName.Contains("critical") || lowerName.Contains("warning")
+                || lowerName.Contains("threshold") || lowerName.Contains("limit")
+                || lowerName.Contains("alarm") || lowerName.Contains("max");
+        }
+
+        /// <summary>
         /// Collects the temperature sensors of all drives (LibreHardwareMonitor keeps them
         /// below a node per drive). The skin only has one HDD field, so the hottest drive
         /// is reported there; see FinalizeStorageTemperature.
@@ -221,6 +242,13 @@ namespace HTPCInfo
         {
             string lower = (name ?? string.Empty).ToLowerInvariant();
             if (!lower.Contains("temperature") || value <= 0 || value > 120)
+            {
+                return false;
+            }
+            // Schwellwerte sind keine Messwerte: LHM fuehrt bei NVMe/SSD neben
+            // "Composite Temperature" auch "Critical Temperature" / "Warning
+            // Temperature" (Grenzwerte der Platte, z. B. 109 °C).
+            if (IsThresholdTemperature(lower))
             {
                 return false;
             }

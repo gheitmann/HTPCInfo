@@ -434,7 +434,7 @@
       <font>font10</font>
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
-      <label>#HTPCInfo.TVDevice1Name (#HTPCInfo.TVDevice1Type)   Signal: #HTPCInfo.TVDevice1SignalLevel/#HTPCInfo.TVDevice1SignalQuality</label>
+      <label>#HTPCInfo.TVDevice1Name (#HTPCInfo.TVDevice1Type)   Signal: #HTPCInfo.TVDevice1SignalLevel/#HTPCInfo.TVDevice1SignalQuality   #HTPCInfo.TVDevice1Channel</label>
       <visible>!string.equals(#HTPCInfo.TVDevice1Name,)</visible>
     </control>
     <control>
@@ -442,13 +442,13 @@
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>484</posY>
+      <posY>482</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
-      <label>#HTPCInfo.TVDevice2Name (#HTPCInfo.TVDevice2Type)   Signal: #HTPCInfo.TVDevice2SignalLevel/#HTPCInfo.TVDevice2SignalQuality</label>
+      <label>#HTPCInfo.TVDevice2Name (#HTPCInfo.TVDevice2Type)   Signal: #HTPCInfo.TVDevice2SignalLevel/#HTPCInfo.TVDevice2SignalQuality   #HTPCInfo.TVDevice2Channel</label>
       <visible>!string.equals(#HTPCInfo.TVDevice2Name,)</visible>
     </control>
     <control>
@@ -456,34 +456,48 @@
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>508</posY>
+      <posY>504</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
-      <label>#HTPCInfo.TVDevice3Name (#HTPCInfo.TVDevice3Type)   Signal: #HTPCInfo.TVDevice3SignalLevel/#HTPCInfo.TVDevice3SignalQuality</label>
+      <label>#HTPCInfo.TVDevice3Name (#HTPCInfo.TVDevice3Type)   Signal: #HTPCInfo.TVDevice3SignalLevel/#HTPCInfo.TVDevice3SignalQuality   #HTPCInfo.TVDevice3Channel</label>
       <visible>!string.equals(#HTPCInfo.TVDevice3Name,)</visible>
+    </control>
+    <control>
+      <description>tv device 4</description>
+      <type>label</type>
+      <id>0</id>
+      <posX>940</posX>
+      <posY>526</posY>
+      <width>900</width>
+      <height>24</height>
+      <font>font10</font>
+      <textcolor>b0ffffff</textcolor>
+      <align>left</align>
+      <label>#HTPCInfo.TVDevice4Name (#HTPCInfo.TVDevice4Type)   Signal: #HTPCInfo.TVDevice4SignalLevel/#HTPCInfo.TVDevice4SignalQuality   #HTPCInfo.TVDevice4Channel</label>
+      <visible>!string.equals(#HTPCInfo.TVDevice4Name,)</visible>
     </control>
     <control>
       <description>tv clients</description>
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>544</posY>
+      <posY>550</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
-      <label>TV-Clients: #HTPCInfo.TVClientConnectionState</label>
+      <label>TV-Clients: #HTPCInfo.TVClientConnectionState (#HTPCInfo.TVActiveStreams)</label>
     </control>
     <control>
       <description>tv client 1</description>
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>568</posY>
+      <posY>574</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
@@ -497,7 +511,7 @@
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>592</posY>
+      <posY>598</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
@@ -511,7 +525,7 @@
       <type>label</type>
       <id>0</id>
       <posX>940</posX>
-      <posY>616</posY>
+      <posY>622</posY>
       <width>900</width>
       <height>24</height>
       <font>font10</font>
