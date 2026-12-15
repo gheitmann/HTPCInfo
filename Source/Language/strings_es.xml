@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Language name="Spanish" code="es">
   <Strings>
-    <String id="Loading system data...">Loading system data...</String>
+    <String id="Loading system data...">Cargando datos del sistema...</String>
     <String id="Active">Activo</String>
     <String id="Device">Dispositivo(s)</String>
     <String id="Display device">Tarjeta(s) Gráfica(s)</String>
-    <String id="Drives">Drive</String>
+    <String id="Drives">Unidades</String>
     <String id="Drive">Disco(s)</String>
     <String id="Interface">Interface</String>
     <String id="Partitions">Partición(es)</String>
@@ -40,7 +40,7 @@
     <String id="Sensors">Sensor</String>
     <String id="Fan">Sensor Ventilador</String>
     <String id="Temperature">Sensor Temperatura</String>
-    <String id="Voltage">Sensor Voltage</String>
+    <String id="Voltage">Sensor Voltaje</String>
     <String id="Sound device">Sonido</String>
     <String id="System">Sistema</String>
     <String id="TV client">Cliente TV</String>
@@ -50,7 +50,7 @@
     <String id="TV server">Servidor TV</String>
     <String id="Uptime">Tiempo Actividad</String>
     <String id="used">Usado</String>
-    <String id="MENU: actions   INFO: view   BACK: exit">MENU: actions   INFO: view   BACK: exit</String>
+    <String id="MENU: actions   INFO: view   BACK: exit">MENU: acciones   INFO: vista   BACK: atrás</String>
     <String id="Details">Detalles</String>
     <String id="Gauges">Gráficos</String>
     <String id="Summary">Sumario</String>
@@ -63,7 +63,7 @@
     <String id="Wake computer (WOL)">Despertar en Red</String>
     <String id="Safely remove USB devices">Quitar dispositivo de disco</String>
     <String id="Create restore point">Crear punto de restauración</String>
-    <String id="Refresh">Refresh</String>
-    <String id="Refreshed">Refreshed</String>
+    <String id="Refresh">Actualizar</String>
+    <String id="Refreshed">Actualizado</String>
   </Strings>
 </Language>

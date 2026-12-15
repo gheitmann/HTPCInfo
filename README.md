@@ -71,15 +71,16 @@ English (US), Spanish, French, Hungarian, Italian, Dutch, Swedish.
   (e.g. `C:\ProgramData\Team MediaPortal\MediaPortal\language\HTPCInfo\`).
   Without them the plugin shows its built-in German (on German Windows) or
   English texts.
-- Coverage of the 60 matched 2.x strings per old template: German, English,
-  English (UK), English (US) 60/60; Danish, Spanish, Hungarian 59/60; French,
-  Italian, Dutch, Swedish 15/60; Greek 10/60 (the 1.x files for these languages
-  still had the 500+ ids empty, and the Greek file was stored in CP1253 despite
-  its UTF-8 header). Empty template entries and four new 2.x strings without a
-  1.x counterpart (Loading system data..., footer, Refresh, Refreshed) show the
-  English text instead.
+- Coverage: all 64 strings are translated in all 12 languages (2.0.9). The 1.x
+  templates only had 60 matching ids and were complete for German/English/Spanish/
+  Danish/Hungarian, but their 500+ ids were empty for French, Italian, Dutch and
+  Swedish (15/60) and the Greek file had shifted ids; those gaps and four new 2.x
+  strings (Loading system data..., footer, Refresh, Refreshed) are filled by
+  `tools/htpcinfo_lang_overrides.py` (written for 2.0.9), and the Greek file was
+  rewritten because the old template entries did not match their labels.
 - `tools/htpcinfo_lang_build.py` regenerates `Source/Language/strings_*.xml`
-  from the `T("de", "en")` calls and the old templates (table `MAP_IDS`).
+  from the `T("de", "en")` calls, the old templates (table `MAP_IDS`) and the
+  override table (`tools/htpcinfo_lang_overrides.py`).
 
 ## Keys
 

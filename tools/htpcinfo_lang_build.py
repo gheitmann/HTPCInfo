@@ -24,6 +24,8 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+from htpcinfo_lang_overrides import OVERRIDES
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD_DIR = os.path.join(ROOT, "_incoming", "translations_catavolt", "HTPCInfo")
 OUT_DIR = os.path.join(ROOT, "Source", "Language")
@@ -143,6 +145,12 @@ def main():
     langs = sorted(old.keys())
 
     ens = [en for _, en in pairs]
+    for code, table in OVERRIDES.items():
+        if code not in old:
+            raise SystemExit("OVERRIDES for unknown language: %s" % code)
+        unknown = [k for k in table if k not in ens]
+        if unknown:
+            raise SystemExit("OVERRIDES[%s] keys without T pair: %r" % (code, unknown))
     dupes = sorted(set(e for e in ens if ens.count(e) > 1))
     if dupes:
         raise SystemExit("duplicate English keys (T texts must be unique): %s" % dupes)
@@ -163,9 +171,12 @@ def main():
     for code in langs:
         out = {}
         fallback = []
+        ov = OVERRIDES.get(code, {})
         for de, en in pairs:
             sid = MAP_IDS[en]
-            text = old[code].get(sid, "") if sid is not None else ""
+            text = ov.get(en)
+            if text is None:
+                text = old[code].get(sid, "") if sid is not None else ""
             if not text:
                 if code == "de" and sid is None:
                     text = de

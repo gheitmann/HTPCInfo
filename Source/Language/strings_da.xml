@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Language name="Danish" code="da">
   <Strings>
-    <String id="Loading system data...">Loading system data...</String>
+    <String id="Loading system data...">Indlæser systemdata...</String>
     <String id="Active">aktiv</String>
     <String id="Device">Enheder</String>
     <String id="Display device">Grafikkort</String>
-    <String id="Drives">Drive</String>
+    <String id="Drives">Drev</String>
     <String id="Drive">Drev</String>
     <String id="Interface">Interface</String>
     <String id="Partitions">partition(er)</String>
@@ -14,7 +14,7 @@
     <String id="Drive usage">Ibrug</String>
     <String id="Write">skriv</String>
     <String id="free">Ledig</String>
-    <String id="Keyboard">Tastetur</String>
+    <String id="Keyboard">Tastatur</String>
     <String id="Machine">Computer</String>
     <String id="BIOS">BIOS</String>
     <String id="Model">Model</String>
@@ -23,7 +23,7 @@
     <String id="Pagefile usage">Sidefile anvendt</String>
     <String id="Size">Størrelse</String>
     <String id="Memory usage">Hukommelse anvendt</String>
-    <String id="Network">Netwærk</String>
+    <String id="Network">Netværk</String>
     <String id="External IP">ekstern IP adresse</String>
     <String id="Workgroup">Arbejdsgruppe</String>
     <String id="IP address">IP adresse</String>
@@ -50,7 +50,7 @@
     <String id="TV server">TV-Server</String>
     <String id="Uptime">Oppetid</String>
     <String id="used">ibrug</String>
-    <String id="MENU: actions   INFO: view   BACK: exit">MENU: actions   INFO: view   BACK: exit</String>
+    <String id="MENU: actions   INFO: view   BACK: exit">MENU: handlinger   INFO: visning   BACK: tilbage</String>
     <String id="Details">Detaljer</String>
     <String id="Gauges">Målere</String>
     <String id="Summary">Resumé</String>
@@ -59,11 +59,11 @@
     <String id="Flush caches">Tøm cache</String>
     <String id="Empty recycle bin">Tøm papirkurven</String>
     <String id="Kill not responding processes">Afslut ikke-svarende processer</String>
-    <String id="Synchronize time">Synkroniser pctid</String>
+    <String id="Synchronize time">Synkroniser pc-tid</String>
     <String id="Wake computer (WOL)">Væk computer</String>
     <String id="Safely remove USB devices">Sikker diskfjernelse</String>
     <String id="Create restore point">Opret gendannelsespunkt</String>
-    <String id="Refresh">Refresh</String>
-    <String id="Refreshed">Refreshed</String>
+    <String id="Refresh">Opdater</String>
+    <String id="Refreshed">Opdateret</String>
   </Strings>
 </Language>

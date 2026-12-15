@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Language name="Magyar" code="hu">
   <Strings>
-    <String id="Loading system data...">Loading system data...</String>
+    <String id="Loading system data...">Rendszeradatok betöltése...</String>
     <String id="Active">aktív</String>
     <String id="Device">Eszköz</String>
     <String id="Display device">Videókártya</String>
-    <String id="Drives">Drive</String>
+    <String id="Drives">Meghajtók</String>
     <String id="Drive">Meghajtó</String>
     <String id="Interface">Interface</String>
     <String id="Partitions">partició(k)</String>
@@ -50,7 +50,7 @@
     <String id="TV server">TV Szerver</String>
     <String id="Uptime">Uptime</String>
     <String id="used">használt</String>
-    <String id="MENU: actions   INFO: view   BACK: exit">MENU: actions   INFO: view   BACK: exit</String>
+    <String id="MENU: actions   INFO: view   BACK: exit">MENU: műveletek   INFO: nézet   BACK: vissza</String>
     <String id="Details">Részletes</String>
     <String id="Gauges">Szelvényekkel</String>
     <String id="Summary">Összefoglaló</String>
@@ -63,7 +63,7 @@
     <String id="Wake computer (WOL)">Számítógép felébresztése</String>
     <String id="Safely remove USB devices">Eszköz biztonságos eltávolítása</String>
     <String id="Create restore point">Visszaállítási pont létrehozása</String>
-    <String id="Refresh">Refresh</String>
-    <String id="Refreshed">Refreshed</String>
+    <String id="Refresh">Frissítés</String>
+    <String id="Refreshed">Frissítve</String>
   </Strings>
 </Language>
