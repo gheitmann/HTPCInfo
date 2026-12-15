@@ -52,6 +52,35 @@ installation.
 4. Enable **HTPC Info** in the MediaPortal plugins list and open it from the
    home or plugins menu.
 
+## Languages
+
+The 50 `#HTPCInfo.Translation*` properties, the section names (Overview, Details,
+Gauges, Summary), the action menu entries, the footer and the status texts are
+available in **12 languages**: Danish, German, Greek, English, English (UK),
+English (US), Spanish, French, Hungarian, Italian, Dutch, Swedish.
+
+- The translations come from the 1.x language files (`strings_xx.xml`, supplied
+  by catavolt) as templates: every 2.x string was matched to its 1.x numeric id,
+  so the wording is identical to what the old plugin showed for that language.
+- The plugin picks the language from MediaPortal's own setting
+  (`MediaPortal.xml` -> `gui` / `language`), e.g. `German` -> `strings_de.xml`,
+  `English (US)` -> `strings_en-US.xml`. Without a matching file it falls back
+  to the current Windows UI culture and finally to English.
+- Language files are installed to
+  `<MediaPortal data folder>\language\HTPCInfo\strings_<code>.xml`
+  (e.g. `C:\ProgramData\Team MediaPortal\MediaPortal\language\HTPCInfo\`).
+  Without them the plugin shows its built-in German (on German Windows) or
+  English texts.
+- Coverage of the 60 matched 2.x strings per old template: German, English,
+  English (UK), English (US) 60/60; Danish, Spanish, Hungarian 59/60; French,
+  Italian, Dutch, Swedish 15/60; Greek 10/60 (the 1.x files for these languages
+  still had the 500+ ids empty, and the Greek file was stored in CP1253 despite
+  its UTF-8 header). Empty template entries and four new 2.x strings without a
+  1.x counterpart (Loading system data..., footer, Refresh, Refreshed) show the
+  English text instead.
+- `tools/htpcinfo_lang_build.py` regenerates `Source/Language/strings_*.xml`
+  from the `T("de", "en")` calls and the old templates (table `MAP_IDS`).
+
 ## Keys
 
 - `INFO`: cycle Overview / Details / Gauges / Summary

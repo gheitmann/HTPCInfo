@@ -12,7 +12,7 @@ $commonUtils = Join-Path $MediaPortalPath "Common.Utils.dll"
 $dialogs = Join-Path $MediaPortalPath "plugins\Windows\Dialogs.dll"
 foreach ($file in @($core, $utils, $commonUtils, $dialogs)) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 if (-not (Test-Path $Output)) { New-Item -ItemType Directory -Path $Output | Out-Null }
-$version = "2.0.7"
+$version = "2.0.8"
 $dll = Join-Path $Output "HTPCInfo.dll"
 & $csc /nologo /target:library /platform:anycpu /optimize+ /warn:0 "/out:$dll" `
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" `
@@ -39,6 +39,9 @@ Copy-Item (Join-Path $root "Skins\*") (Join-Path $stage "Skins") -Recurse -Force
 Copy-Item (Join-Path $root "README.md") (Join-Path $stage "README.md")
 Copy-Item (Join-Path $root "SKINNING.md") (Join-Path $stage "SKINNING.md")
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
+$langStage = Join-Path $stage "language\HTPCInfo"
+New-Item -ItemType Directory -Path $langStage -Force | Out-Null
+Copy-Item (Join-Path $source "Language\strings_*.xml") $langStage -Force
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 $zip = Join-Path $Output "HTPCInfo-$version-AnyCPU.zip"

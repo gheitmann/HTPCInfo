@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Xml;
+using MediaPortal.Configuration;
 using System.Threading;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
@@ -20,6 +24,8 @@ namespace HTPCInfo
         private string currentSection = "Overview";
         private string statusMessage = string.Empty;
         private bool german;
+        private Dictionary<string, string> translations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private string languageCode = string.Empty;
 
         public HTPCInfoWindow()
         {
@@ -41,7 +47,7 @@ namespace HTPCInfo
         {
             base.OnPageLoad();
             settings = HTPCInfoSettings.Load();
-            german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
+            LoadLanguage();
             currentSection = settings.SectionView;
             if (string.IsNullOrEmpty(currentSection))
             {
@@ -318,7 +324,7 @@ namespace HTPCInfo
             Set("TranslationDrivePartition", T("Partitionen", "Partitions"));
             Set("TranslationDriveRead", T("Lesen", "Read"));
             Set("TranslationDriveType", T("Typ", "Type"));
-            Set("TranslationDriveUsage", T("Belegung", "Usage"));
+            Set("TranslationDriveUsage", T("Belegung", "Drive usage"));
             Set("TranslationDriveWrite", T("Schreiben", "Write"));
             Set("TranslationFree", T("frei", "free"));
             Set("TranslationKeyboardDevice", T("Tastatur", "Keyboard"));
@@ -329,7 +335,7 @@ namespace HTPCInfo
             Set("TranslationMemory", T("Arbeitsspeicher", "Memory"));
             Set("TranslationMemoryPagefileUsage", T("Auslagerungsdatei", "Pagefile usage"));
             Set("TranslationMemorySize", T("Gr\u00F6\u00DFe", "Size"));
-            Set("TranslationMemoryUsage", T("Auslastung", "Usage"));
+            Set("TranslationMemoryUsage", T("Auslastung", "Memory usage"));
             Set("TranslationNetwork", T("Netzwerk", "Network"));
             Set("TranslationNetworkExternalIPAddress", T("Externe IP", "External IP"));
             Set("TranslationNetworkGroup", T("Arbeitsgruppe", "Workgroup"));
@@ -344,7 +350,7 @@ namespace HTPCInfo
             Set("TranslationProcessor", T("Prozessor", "Processor"));
             Set("TranslationProcessorCore", T("Kerne", "Cores"));
             Set("TranslationProcessorType", T("Typ", "Type"));
-            Set("TranslationProcessorUsage", T("Auslastung", "Usage"));
+            Set("TranslationProcessorUsage", T("Auslastung", "Processor usage"));
             Set("TranslationSensor", T("Sensoren", "Sensors"));
             Set("TranslationSensorFan", T("L\u00FCfter", "Fan"));
             Set("TranslationSensorTemperature", T("Temperatur", "Temperature"));
@@ -601,7 +607,149 @@ namespace HTPCInfo
 
         private string T(string de, string en)
         {
+            string value;
+            if (translations.TryGetValue(en, out value) && !string.IsNullOrEmpty(value))
+            {
+                return value;
+            }
             return german ? de : en;
+        }
+
+        private void LoadLanguage()
+        {
+            translations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            languageCode = string.Empty;
+            string configured = string.Empty;
+            try
+            {
+                string langDir = Config.GetFolder(Config.Dir.Language);
+                configured = ReadConfiguredLanguage();
+                string code = ResolveLanguageCode(langDir, configured);
+                string[] candidates = new string[] { code, TwoLetter(code), "en" };
+                foreach (string cand in candidates)
+                {
+                    if (string.IsNullOrEmpty(cand))
+                    {
+                        continue;
+                    }
+                    string file = Path.Combine(Path.Combine(langDir, "HTPCInfo"), "strings_" + cand + ".xml");
+                    if (!File.Exists(file))
+                    {
+                        continue;
+                    }
+                    var doc = new XmlDocument();
+                    doc.Load(file);
+                    XmlNodeList nodes = doc.SelectNodes("/Language/Strings/String");
+                    if (nodes != null)
+                    {
+                        foreach (XmlNode node in nodes)
+                        {
+                            XmlAttribute id = node.Attributes != null ? node.Attributes["id"] : null;
+                            if (id == null)
+                            {
+                                continue;
+                            }
+                            string val = (node.InnerText ?? string.Empty).Trim();
+                            if (val.Length > 0)
+                            {
+                                translations[id.Value] = val;
+                            }
+                        }
+                    }
+                    if (translations.Count > 0)
+                    {
+                        languageCode = cand;
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("HTPCInfo: language files not loaded: {0}", ex.Message);
+            }
+            string baseCode = TwoLetter(languageCode);
+            if (baseCode.Length > 0)
+            {
+                german = baseCode.Equals("de", StringComparison.OrdinalIgnoreCase);
+            }
+            else
+            {
+                german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
+            }
+            Log.Info("HTPCInfo: language {0} ({1} strings{2}); samples: {3} / {4} / {5}",
+                languageCode.Length == 0 ? "built-in" : languageCode,
+                translations.Count,
+                string.IsNullOrEmpty(configured) ? string.Empty : ", MediaPortal setting '" + configured + "'",
+                T("Netzwerk", "Network"), T("Betriebssystem", "Operating system"),
+                T("Hauptspeicher leeren", "Flush memory"));
+        }
+
+        private static string TwoLetter(string code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return string.Empty;
+            }
+            int i = code.IndexOf('-');
+            return i > 0 ? code.Substring(0, i) : code;
+        }
+
+        private static string ReadConfiguredLanguage()
+        {
+            try
+            {
+                string mp = Config.GetFile(Config.Dir.Config, "MediaPortal.xml");
+                if (!File.Exists(mp))
+                {
+                    return string.Empty;
+                }
+                var doc = new XmlDocument();
+                doc.Load(mp);
+                XmlNode n = doc.SelectSingleNode("/profile/section[@name='gui']/entry[@name='language']");
+                return n != null ? (n.InnerText ?? string.Empty).Trim() : string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string ResolveLanguageCode(string langDir, string configured)
+        {
+            if (!string.IsNullOrEmpty(configured) && Directory.Exists(langDir))
+            {
+                foreach (string f in Directory.GetFiles(langDir, "strings_*.xml"))
+                {
+                    try
+                    {
+                        string code = Path.GetFileNameWithoutExtension(f).Substring("strings_".Length);
+                        var doc = new XmlDocument();
+                        doc.Load(f);
+                        XmlElement root = doc.DocumentElement;
+                        if (root != null)
+                        {
+                            string name = root.GetAttribute("name");
+                            if (!string.IsNullOrEmpty(name) && name.Equals(configured, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return code;
+                            }
+                        }
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+            }
+            CultureInfo ui = CultureInfo.CurrentUICulture;
+            if (ui != null)
+            {
+                if (!string.IsNullOrEmpty(ui.Name))
+                {
+                    return ui.Name;
+                }
+                return ui.TwoLetterISOLanguageName;
+            }
+            return "en";
         }
 
         private static string GaugePath(double percent)
