@@ -364,6 +364,7 @@ namespace HTPCInfo
             Set("TranslationTVDeviceType", T("Typ", "Type"));
             Set("TranslationTVServer", T("TV-Server", "TV server"));
             Set("TranslationUpTime", T("Laufzeit", "Uptime"));
+            Set("TranslationUptime", T("Laufzeit", "Uptime"));
             Set("TranslationUsed", T("belegt", "used"));
             Set("FooterText", T("MENU: Aktionen   INFO: Ansicht   BACK: zur\u00FCck",
                 "MENU: actions   INFO: view   BACK: exit"));

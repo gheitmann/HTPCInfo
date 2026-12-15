@@ -187,7 +187,7 @@ TranslationSensor, TranslationSensorFan, TranslationSensorTemperature,
 TranslationSensorVoltage, TranslationSoundDevice, TranslationSystem,
 TranslationTVClient, TranslationTVDevice, TranslationTVDeviceSignalLevel,
 TranslationTVDeviceSignalQuality, TranslationTVDeviceType, TranslationTVServer,
-TranslationUpTime, TranslationUsed
+TranslationUpTime (alias TranslationUptime), TranslationUsed
 ```
 
 ## Customising
