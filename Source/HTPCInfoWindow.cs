@@ -23,8 +23,8 @@ namespace HTPCInfo
         private SystemSnapshot lastSnapshot;
         private string currentSection = "Overview";
         private string statusMessage = string.Empty;
-        private bool german;
         private Dictionary<string, string> translations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, string> englishFallback = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private string languageCode = string.Empty;
 
         public HTPCInfoWindow()
@@ -56,7 +56,7 @@ namespace HTPCInfo
 
             SetSectionProperties();
             ApplyProperties(new SystemSnapshot());
-            Set("Status", T("Lade Systemdaten...", "Loading system data..."));
+            Set("Status", T("Loading system data..."));
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 500;
@@ -315,59 +315,58 @@ namespace HTPCInfo
 
         private void SetTranslations()
         {
-            Set("TranslationActive", T("Aktiv", "Active"));
-            Set("TranslationDevice", T("Ger\u00E4t", "Device"));
-            Set("TranslationDisplayDevice", T("Grafikkarte", "Display device"));
-            Set("TranslationDrive", T("Laufwerke", "Drives"));
-            Set("TranslationDriveDevice", T("Laufwerk", "Drive"));
-            Set("TranslationDriveInterface", T("Schnittstelle", "Interface"));
-            Set("TranslationDrivePartition", T("Partitionen", "Partitions"));
-            Set("TranslationDriveRead", T("Lesen", "Read"));
-            Set("TranslationDriveType", T("Typ", "Type"));
-            Set("TranslationDriveUsage", T("Belegung", "Drive usage"));
-            Set("TranslationDriveWrite", T("Schreiben", "Write"));
-            Set("TranslationFree", T("frei", "free"));
-            Set("TranslationKeyboardDevice", T("Tastatur", "Keyboard"));
-            Set("TranslationMachine", T("Rechner", "Machine"));
-            Set("TranslationMachineBIOS", T("BIOS", "BIOS"));
-            Set("TranslationMachineModel", T("Modell", "Model"));
-            Set("TranslationMachineName", T("Name", "Name"));
-            Set("TranslationMemory", T("Arbeitsspeicher", "Memory"));
-            Set("TranslationMemoryPagefileUsage", T("Auslagerungsdatei", "Pagefile usage"));
-            Set("TranslationMemorySize", T("Gr\u00F6\u00DFe", "Size"));
-            Set("TranslationMemoryUsage", T("Auslastung", "Memory usage"));
-            Set("TranslationNetwork", T("Netzwerk", "Network"));
-            Set("TranslationNetworkExternalIPAddress", T("Externe IP", "External IP"));
-            Set("TranslationNetworkGroup", T("Arbeitsgruppe", "Workgroup"));
-            Set("TranslationNetworkIPAddress", T("IP-Adresse", "IP address"));
-            Set("TranslationNetworkReceived", T("Empfangen", "Received"));
-            Set("TranslationNetworkSent", T("Gesendet", "Sent"));
-            Set("TranslationNetworkTraffic", T("Datenverkehr", "Traffic"));
-            Set("TranslationOpticalDriveDevice", T("Optisches Laufwerk", "Optical drive"));
-            Set("TranslationOS", T("Betriebssystem", "Operating system"));
-            Set("TranslationOSVersion", T("Version", "Version"));
-            Set("TranslationPointingDevice", T("Zeigeger\u00E4t", "Pointing device"));
-            Set("TranslationProcessor", T("Prozessor", "Processor"));
-            Set("TranslationProcessorCore", T("Kerne", "Cores"));
-            Set("TranslationProcessorType", T("Typ", "Type"));
-            Set("TranslationProcessorUsage", T("Auslastung", "Processor usage"));
-            Set("TranslationSensor", T("Sensoren", "Sensors"));
-            Set("TranslationSensorFan", T("L\u00FCfter", "Fan"));
-            Set("TranslationSensorTemperature", T("Temperatur", "Temperature"));
-            Set("TranslationSensorVoltage", T("Spannung", "Voltage"));
-            Set("TranslationSoundDevice", T("Soundkarte", "Sound device"));
-            Set("TranslationSystem", T("System", "System"));
-            Set("TranslationTVClient", T("TV-Client", "TV client"));
-            Set("TranslationTVDevice", T("TV-Karte", "TV device"));
-            Set("TranslationTVDeviceSignalLevel", T("Signalpegel", "Signal level"));
-            Set("TranslationTVDeviceSignalQuality", T("Signalqualit\u00E4t", "Signal quality"));
-            Set("TranslationTVDeviceType", T("Typ", "Type"));
-            Set("TranslationTVServer", T("TV-Server", "TV server"));
-            Set("TranslationUpTime", T("Laufzeit", "Uptime"));
-            Set("TranslationUptime", T("Laufzeit", "Uptime"));
-            Set("TranslationUsed", T("belegt", "used"));
-            Set("FooterText", T("MENU: Aktionen   INFO: Ansicht   BACK: zur\u00FCck",
-                "MENU: actions   INFO: view   BACK: exit"));
+            Set("TranslationActive", T("Active"));
+            Set("TranslationDevice", T("Device"));
+            Set("TranslationDisplayDevice", T("Display device"));
+            Set("TranslationDrive", T("Drives"));
+            Set("TranslationDriveDevice", T("Drive"));
+            Set("TranslationDriveInterface", T("Interface"));
+            Set("TranslationDrivePartition", T("Partitions"));
+            Set("TranslationDriveRead", T("Read"));
+            Set("TranslationDriveType", T("Type"));
+            Set("TranslationDriveUsage", T("Drive usage"));
+            Set("TranslationDriveWrite", T("Write"));
+            Set("TranslationFree", T("free"));
+            Set("TranslationKeyboardDevice", T("Keyboard"));
+            Set("TranslationMachine", T("Machine"));
+            Set("TranslationMachineBIOS", T("BIOS"));
+            Set("TranslationMachineModel", T("Model"));
+            Set("TranslationMachineName", T("Name"));
+            Set("TranslationMemory", T("Memory"));
+            Set("TranslationMemoryPagefileUsage", T("Pagefile usage"));
+            Set("TranslationMemorySize", T("Size"));
+            Set("TranslationMemoryUsage", T("Memory usage"));
+            Set("TranslationNetwork", T("Network"));
+            Set("TranslationNetworkExternalIPAddress", T("External IP"));
+            Set("TranslationNetworkGroup", T("Workgroup"));
+            Set("TranslationNetworkIPAddress", T("IP address"));
+            Set("TranslationNetworkReceived", T("Received"));
+            Set("TranslationNetworkSent", T("Sent"));
+            Set("TranslationNetworkTraffic", T("Traffic"));
+            Set("TranslationOpticalDriveDevice", T("Optical drive"));
+            Set("TranslationOS", T("Operating system"));
+            Set("TranslationOSVersion", T("Version"));
+            Set("TranslationPointingDevice", T("Pointing device"));
+            Set("TranslationProcessor", T("Processor"));
+            Set("TranslationProcessorCore", T("Cores"));
+            Set("TranslationProcessorType", T("Type"));
+            Set("TranslationProcessorUsage", T("Processor usage"));
+            Set("TranslationSensor", T("Sensors"));
+            Set("TranslationSensorFan", T("Fan"));
+            Set("TranslationSensorTemperature", T("Temperature"));
+            Set("TranslationSensorVoltage", T("Voltage"));
+            Set("TranslationSoundDevice", T("Sound device"));
+            Set("TranslationSystem", T("System"));
+            Set("TranslationTVClient", T("TV client"));
+            Set("TranslationTVDevice", T("TV device"));
+            Set("TranslationTVDeviceSignalLevel", T("Signal level"));
+            Set("TranslationTVDeviceSignalQuality", T("Signal quality"));
+            Set("TranslationTVDeviceType", T("Type"));
+            Set("TranslationTVServer", T("TV server"));
+            Set("TranslationUpTime", T("Uptime"));
+            Set("TranslationUptime", T("Uptime"));
+            Set("TranslationUsed", T("used"));
+            Set("FooterText", T("MENU: actions   INFO: view   BACK: exit"));
         }
 
         private void SetSectionProperties()
@@ -376,16 +375,16 @@ namespace HTPCInfo
             switch (currentSection)
             {
                 case "Details":
-                    name = T("Details", "Details");
+                    name = T("Details");
                     break;
                 case "Gauges":
-                    name = T("Instrumente", "Gauges");
+                    name = T("Gauges");
                     break;
                 case "Summary":
-                    name = T("Zusammenfassung", "Summary");
+                    name = T("Summary");
                     break;
                 default:
-                    name = T("\u00DCberblick", "Overview");
+                    name = T("Overview");
                     break;
             }
             Set("SectionView", currentSection);
@@ -465,15 +464,15 @@ namespace HTPCInfo
             }
             menu.Reset();
             menu.SetHeading("HTPC Info");
-            menu.Add(T("Hauptspeicher leeren", "Flush memory"));
-            menu.Add(T("Caches leeren", "Flush caches"));
-            menu.Add(T("Papierkorb leeren", "Empty recycle bin"));
-            menu.Add(T("Nicht reagierende Prozesse beenden", "Kill not responding processes"));
-            menu.Add(T("Zeit synchronisieren", "Synchronize time"));
-            menu.Add(T("Computer wecken (WOL)", "Wake computer (WOL)"));
-            menu.Add(T("USB-Ger\u00E4te sicher entfernen", "Safely remove USB devices"));
-            menu.Add(T("Wiederherstellungspunkt erstellen", "Create restore point"));
-            menu.Add(T("Aktualisieren", "Refresh"));
+            menu.Add(T("Flush memory"));
+            menu.Add(T("Flush caches"));
+            menu.Add(T("Empty recycle bin"));
+            menu.Add(T("Kill not responding processes"));
+            menu.Add(T("Synchronize time"));
+            menu.Add(T("Wake computer (WOL)"));
+            menu.Add(T("Safely remove USB devices"));
+            menu.Add(T("Create restore point"));
+            menu.Add(T("Refresh"));
             menu.DoModal(GetID);
 
             switch (menu.SelectedLabel)
@@ -503,7 +502,7 @@ namespace HTPCInfo
                     RunAction(HTPCInfoActions.CreateRestorePoint);
                     break;
                 case 8:
-                    statusMessage = T("Aktualisiert", "Refreshed");
+                    statusMessage = T("Refreshed");
                     Set("Status", statusMessage);
                     BeginRefresh();
                     break;
@@ -606,83 +605,93 @@ namespace HTPCInfo
             return string.IsNullOrEmpty(state) ? value : state + value;
         }
 
-        private string T(string de, string en)
+        private string T(string en)
         {
             string value;
             if (translations.TryGetValue(en, out value) && !string.IsNullOrEmpty(value))
             {
                 return value;
             }
-            return german ? de : en;
+            if (englishFallback.TryGetValue(en, out value) && !string.IsNullOrEmpty(value))
+            {
+                return value;
+            }
+            return en;
         }
 
         private void LoadLanguage()
         {
             translations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            englishFallback = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             languageCode = string.Empty;
             string configured = string.Empty;
             try
             {
                 string langDir = Config.GetFolder(Config.Dir.Language);
+                string pluginDir = Path.Combine(langDir, "HTPCInfo");
                 configured = ReadConfiguredLanguage();
-                string code = ResolveLanguageCode(langDir, configured);
-                string[] candidates = new string[] { code, TwoLetter(code), "en" };
-                foreach (string cand in candidates)
+                string code = ResolveLanguageCode(pluginDir, configured);
+                string uiName = CultureInfo.CurrentUICulture != null ? CultureInfo.CurrentUICulture.Name : string.Empty;
+                string[] candidates = new string[] { code, TwoLetter(code), uiName, TwoLetter(uiName), "en" };
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string candRaw in candidates)
                 {
-                    if (string.IsNullOrEmpty(cand))
+                    string cand = candRaw == null ? string.Empty : candRaw.Trim();
+                    if (cand.Length == 0 || !seen.Add(cand))
                     {
                         continue;
                     }
-                    string file = Path.Combine(Path.Combine(langDir, "HTPCInfo"), "strings_" + cand + ".xml");
+                    string file = Path.Combine(pluginDir, "strings_" + cand + ".xml");
                     if (!File.Exists(file))
                     {
                         continue;
                     }
-                    var doc = new XmlDocument();
-                    doc.Load(file);
-                    XmlNodeList nodes = doc.SelectNodes("/Language/Strings/String");
-                    if (nodes != null)
-                    {
-                        foreach (XmlNode node in nodes)
-                        {
-                            XmlAttribute id = node.Attributes != null ? node.Attributes["id"] : null;
-                            if (id == null)
-                            {
-                                continue;
-                            }
-                            string val = (node.InnerText ?? string.Empty).Trim();
-                            if (val.Length > 0)
-                            {
-                                translations[id.Value] = val;
-                            }
-                        }
-                    }
+                    LoadStrings(file, translations);
                     if (translations.Count > 0)
                     {
                         languageCode = cand;
                         break;
                     }
                 }
+                string englishFile = Path.Combine(pluginDir, "strings_en.xml");
+                if (File.Exists(englishFile))
+                {
+                    LoadStrings(englishFile, englishFallback);
+                }
             }
             catch (Exception ex)
             {
                 Log.Warn("HTPCInfo: language files not loaded: {0}", ex.Message);
             }
-            string baseCode = TwoLetter(languageCode);
-            if (baseCode.Length > 0)
-            {
-                german = baseCode.Equals("de", StringComparison.OrdinalIgnoreCase);
-            }
-            else
-            {
-                german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
-            }
-            Log.Info("HTPCInfo: language {0} ({1} strings{2}); samples: {3} / {4} / {5}",
-                languageCode.Length == 0 ? "built-in" : languageCode,
+            Log.Info("HTPCInfo: language {0} ({1} strings{2}); samples: {3} / {4}",
+                languageCode.Length == 0 ? "built-in keys" : languageCode,
                 translations.Count,
                 string.IsNullOrEmpty(configured) ? string.Empty : ", MediaPortal setting '" + configured + "'",
-                T("Netzwerk", "Network"), T("Betriebssystem", "Operating system"),
-                T("Hauptspeicher leeren", "Flush memory"));
+                T("Network"), T("Operating system"));
+        }
+
+        private static void LoadStrings(string file, Dictionary<string, string> target)
+        {
+            var doc = new XmlDocument();
+            doc.Load(file);
+            XmlNodeList nodes = doc.SelectNodes("/Language/Strings/String");
+            if (nodes == null)
+            {
+                return;
+            }
+            foreach (XmlNode node in nodes)
+            {
+                XmlAttribute id = node.Attributes != null ? node.Attributes["id"] : null;
+                if (id == null)
+                {
+                    continue;
+                }
+                string val = (node.InnerText ?? string.Empty).Trim();
+                if (val.Length > 0)
+                {
+                    target[id.Value] = val;
+                }
+            }
         }
 
         private static string TwoLetter(string code)
@@ -715,11 +724,11 @@ namespace HTPCInfo
             }
         }
 
-        private static string ResolveLanguageCode(string langDir, string configured)
+        private static string ResolveLanguageCode(string pluginDir, string configured)
         {
-            if (!string.IsNullOrEmpty(configured) && Directory.Exists(langDir))
+            if (!string.IsNullOrEmpty(configured) && Directory.Exists(pluginDir))
             {
-                foreach (string f in Directory.GetFiles(langDir, "strings_*.xml"))
+                foreach (string f in Directory.GetFiles(pluginDir, "strings_*.xml"))
                 {
                     try
                     {
@@ -730,7 +739,9 @@ namespace HTPCInfo
                         if (root != null)
                         {
                             string name = root.GetAttribute("name");
-                            if (!string.IsNullOrEmpty(name) && name.Equals(configured, StringComparison.OrdinalIgnoreCase))
+                            string langCode = root.GetAttribute("code");
+                            if ((!string.IsNullOrEmpty(name) && name.Equals(configured, StringComparison.OrdinalIgnoreCase)) ||
+                                (!string.IsNullOrEmpty(langCode) && langCode.Equals(configured, StringComparison.OrdinalIgnoreCase)))
                             {
                                 return code;
                             }
