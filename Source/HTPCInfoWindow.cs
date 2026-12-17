@@ -367,6 +367,44 @@ namespace HTPCInfo
             Set("TranslationUptime", T("Uptime"));
             Set("TranslationUsed", T("used"));
             Set("FooterText", T("MENU: actions   INFO: view   BACK: exit"));
+
+            // Jede Kennung aus den Sprachdateien zusaetzlich als
+            // #HTPCInfo.Translation<id> bereitstellen (z. B. TranslationModel,
+            // TranslationCores). Schluessel mit Leerzeichen werden zusaetzlich
+            // ohne Leerzeichen angeboten.
+            var keys = new HashSet<string>(translations.Keys, StringComparer.OrdinalIgnoreCase);
+            foreach (string key in englishFallback.Keys)
+            {
+                keys.Add(key);
+            }
+            foreach (string key in keys)
+            {
+                string compact = key.Replace(" ", string.Empty);
+                if (compact.Length == 0)
+                {
+                    continue;
+                }
+                bool usable = true;
+                for (int i = 0; i < compact.Length; i++)
+                {
+                    char c = compact[i];
+                    if (!char.IsLetterOrDigit(c) && c != '_')
+                    {
+                        usable = false;
+                        break;
+                    }
+                }
+                if (!usable)
+                {
+                    continue;
+                }
+                string value = T(key);
+                Set("Translation" + compact, value);
+                if (!string.Equals(compact, key, StringComparison.Ordinal))
+                {
+                    Set("Translation" + key, value);
+                }
+            }
         }
 
         private void SetSectionProperties()
