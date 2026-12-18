@@ -35,8 +35,8 @@
     <String id="Version">Version</String>
     <String id="Pointing device">Dispositif de pointage</String>
     <String id="Processor">Processeur</String>
-    <String id="Cores">Cœur(s) du processeur</String>
-    <String id="Processor usage">Utilisation du processeur</String>
+    <String id="Cores">Coeur(s)</String>
+    <String id="Processor usage">Utilisation</String>
     <String id="Sensors">Capteurs</String>
     <String id="Fan">Ventilateur</String>
     <String id="Temperature">Température</String>
@@ -45,8 +45,8 @@
     <String id="System">Système</String>
     <String id="TV client">Client TV</String>
     <String id="TV device">Carte TV</String>
-    <String id="Signal level">Niveau de signal</String>
-    <String id="Signal quality">Qualité du signal</String>
+    <String id="Signal level">Niveau</String>
+    <String id="Signal quality">Qualité</String>
     <String id="TV server">Serveur TV</String>
     <String id="Uptime">Durée de fonctionnement</String>
     <String id="used">utilisé</String>

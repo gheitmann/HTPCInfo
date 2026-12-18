@@ -36,7 +36,7 @@
     <String id="Pointing device">Pointing</String>
     <String id="Processor">Processor</String>
     <String id="Cores">Processor Core(s)</String>
-    <String id="Processor usage">Processor Usage</String>
+    <String id="Processor usage">Usage</String>
     <String id="Sensors">Sensor</String>
     <String id="Fan">Sensor Fan</String>
     <String id="Temperature">Sensor Temperature</String>

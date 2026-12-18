@@ -71,9 +71,10 @@ Italian, Dutch.
 - Language files are installed to
   `<MediaPortal data folder>\language\HTPCInfo\strings_<code>.xml`
   (e.g. `C:\ProgramData\Team MediaPortal\MediaPortal\language\HTPCInfo\`).
-- Coverage: German, Spanish and Dutch have 66 strings, the other files 64; the
-  two extra keys (`TV devices`, `Case`) are not used by the plugin code. The
-  files were updated by catavolt for 2.0.13.
+- Coverage: German, Spanish and Dutch have 66 strings, Italian 65, the other
+  files 64; the extra keys (`TV devices`, `Case`) are not used by the plugin
+  code. The files were updated by catavolt (2.0.13, wording and file layout
+  refined for 2.0.14).
 - `tools/htpcinfo_lang_build.py` regenerates `Source/Language/strings_*.xml`
   from the `T("de", "en")` calls, the old templates (table `MAP_IDS`) and the
   override table (`tools/htpcinfo_lang_overrides.py`).

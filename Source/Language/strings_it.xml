@@ -36,7 +36,7 @@
     <String id="Pointing device">Dispositivo di puntamento</String>
     <String id="Processor">Processore</String>
     <String id="Cores">Core del processore</String>
-    <String id="Processor usage">Utilizzo del processore</String>
+    <String id="Processor usage">Utilizzo</String>
     <String id="Sensors">Sensori</String>
     <String id="Fan">Ventola</String>
     <String id="Temperature">Temperatura</String>
@@ -45,8 +45,8 @@
     <String id="System">Sistema</String>
     <String id="TV client">Client TV</String>
     <String id="TV device">Scheda TV</String>
-    <String id="Signal level">Livello del segnale</String>
-    <String id="Signal quality">Qualità del segnale</String>
+    <String id="Signal level">Livello</String>
+    <String id="Signal quality">Qualità</String>
     <String id="TV server">Server TV</String>
     <String id="Uptime">Tempo di attività</String>
     <String id="used">usato</String>
@@ -65,5 +65,6 @@
     <String id="Create restore point">Crea punto di ripristino</String>
     <String id="Refresh">Aggiorna</String>
     <String id="Refreshed">Aggiornato</String>
+    <String id="Case">Case</String>
   </Strings>
 </Language>
