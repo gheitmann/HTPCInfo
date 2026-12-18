@@ -668,9 +668,8 @@ namespace HTPCInfo
                 string langDir = Config.GetFolder(Config.Dir.Language);
                 string pluginDir = Path.Combine(langDir, "HTPCInfo");
                 configured = ReadConfiguredLanguage();
-                string code = ResolveLanguageCode(pluginDir, configured);
-                string uiName = CultureInfo.CurrentUICulture != null ? CultureInfo.CurrentUICulture.Name : string.Empty;
-                string[] candidates = new string[] { code, TwoLetter(code), uiName, TwoLetter(uiName), "en" };
+                string code = ResolveLanguageCode(langDir, pluginDir, configured);
+                string[] candidates = new string[] { code, TwoLetter(code), "en" };
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (string candRaw in candidates)
                 {
@@ -762,33 +761,35 @@ namespace HTPCInfo
             }
         }
 
-        private static string ResolveLanguageCode(string pluginDir, string configured)
+        // MediaPortal.xml speichert den Anzeigenamen der Sprache ("German",
+        // "English (United Kingdom)", "French"), die Dateien heissen nach Code
+        // (strings_de.xml, strings_en-GB.xml, strings_fr.xml). Aufloesung:
+        // 1. MP-Sprachdatei im language-Ordner mit demselben Namen -> ihr Code,
+        // 2. Plugin-Sprachdatei mit passendem name/code-Attribut,
+        // 3. bekannte Anzeigenamen, falls der MP-Ordner fehlt,
+        // 4. UI-Kultur, sonst "en".
+        private static string ResolveLanguageCode(string langDir, string pluginDir, string configured)
         {
-            if (!string.IsNullOrEmpty(configured) && Directory.Exists(pluginDir))
+            if (!string.IsNullOrEmpty(configured))
             {
-                foreach (string f in Directory.GetFiles(pluginDir, "strings_*.xml"))
+                string code = CodeFromLanguageFiles(langDir, configured);
+                if (code.Length > 0)
                 {
-                    try
-                    {
-                        string code = Path.GetFileNameWithoutExtension(f).Substring("strings_".Length);
-                        var doc = new XmlDocument();
-                        doc.Load(f);
-                        XmlElement root = doc.DocumentElement;
-                        if (root != null)
-                        {
-                            string name = root.GetAttribute("name");
-                            string langCode = root.GetAttribute("code");
-                            if ((!string.IsNullOrEmpty(name) && name.Equals(configured, StringComparison.OrdinalIgnoreCase)) ||
-                                (!string.IsNullOrEmpty(langCode) && langCode.Equals(configured, StringComparison.OrdinalIgnoreCase)))
-                            {
-                                return code;
-                            }
-                        }
-                    }
-                    catch (Exception)
-                    {
-                    }
+                    return code;
                 }
+                code = CodeFromLanguageFiles(pluginDir, configured);
+                if (code.Length > 0)
+                {
+                    return code;
+                }
+                code = KnownLanguageName(configured);
+                if (code.Length > 0)
+                {
+                    return code;
+                }
+                // Code-Form wie "fr-FR" oder "pt" uebernehmen; unbekannte Namen
+                // laufen in der Kandidatenliste auf "en" aus, nie auf die OS-Kultur.
+                return TwoLetter(configured.Trim());
             }
             CultureInfo ui = CultureInfo.CurrentUICulture;
             if (ui != null)
@@ -800,6 +801,66 @@ namespace HTPCInfo
                 return ui.TwoLetterISOLanguageName;
             }
             return "en";
+        }
+
+        private static string CodeFromLanguageFiles(string dir, string configured)
+        {
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+            {
+                return string.Empty;
+            }
+            try
+            {
+                foreach (string f in Directory.GetFiles(dir, "strings_*.xml"))
+                {
+                    try
+                    {
+                        string code = Path.GetFileNameWithoutExtension(f).Substring("strings_".Length);
+                        var doc = new XmlDocument();
+                        doc.Load(f);
+                        XmlElement root = doc.DocumentElement;
+                        if (root == null)
+                        {
+                            continue;
+                        }
+                        string name = root.GetAttribute("name");
+                        string langCode = root.GetAttribute("code");
+                        if ((!string.IsNullOrEmpty(name) && name.Equals(configured, StringComparison.OrdinalIgnoreCase)) ||
+                            (!string.IsNullOrEmpty(langCode) && langCode.Equals(configured, StringComparison.OrdinalIgnoreCase)) ||
+                            code.Equals(configured, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return code;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return string.Empty;
+        }
+
+        private static string KnownLanguageName(string configured)
+        {
+            switch (configured.Trim().ToLowerInvariant())
+            {
+                case "english": return "en";
+                case "english (united kingdom)": return "en-GB";
+                case "english (us)": return "en-US";
+                case "german": return "de";
+                case "spanish": return "es";
+                case "french": return "fr";
+                case "italian": return "it";
+                case "dutch": return "nl";
+                case "danish": return "da";
+                case "greek": return "el";
+                case "hungarian": return "hu";
+                case "swedish": return "sv";
+            }
+            return string.Empty;
         }
 
         private static string GaugePath(double percent)

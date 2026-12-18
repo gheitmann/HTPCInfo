@@ -5,8 +5,8 @@
     <String id="Active">aktiv</String>
     <String id="Device">Geräte</String>
     <String id="Display device">Grafikkarte</String>
-    <String id="Drives">Laufwerke</String>
-    <String id="Drive">Laufwerk(e)</String>
+    <String id="Drives">Laufwerk(e)</String>
+    <String id="Drive">Laufwerk</String>
     <String id="Interface">Schnittstelle</String>
     <String id="Partitions">Partition(en)</String>
     <String id="Read">Lesen</String>
@@ -27,8 +27,8 @@
     <String id="External IP">externe IP Adresse</String>
     <String id="Workgroup">Domain/Arbeitsgruppe</String>
     <String id="IP address">IP-Addresse</String>
-    <String id="Received">empfangen</String>
-    <String id="Sent">gesendet</String>
+    <String id="Received">Empfangen</String>
+    <String id="Sent">Gesendet</String>
     <String id="Traffic">Durchsatz</String>
     <String id="Optical drive">Optische(s) Laufwerk(e)</String>
     <String id="Operating system">Betriebssystem</String>
@@ -36,7 +36,7 @@
     <String id="Pointing device">Maus</String>
     <String id="Processor">Prozessor</String>
     <String id="Cores">Prozessorkern(e)</String>
-    <String id="Processor usage">Prozessor-Auslastung</String>
+    <String id="Processor usage">Auslastung</String>
     <String id="Sensors">Sensor-Informationen</String>
     <String id="Fan">Lüftersensor(en)</String>
     <String id="Temperature">Temperatursensor(en)</String>
@@ -44,6 +44,7 @@
     <String id="Sound device">Sound</String>
     <String id="System">System-Informationen</String>
     <String id="TV client">TV-Client</String>
+    <String id="TV devices">TV-Karte(n)</String>
     <String id="TV device">TV-Karte</String>
     <String id="Signal level">Signalstärke</String>
     <String id="Signal quality">Signalqualität</String>
@@ -65,5 +66,6 @@
     <String id="Create restore point">Erstellung Wiederherstellungspunkt</String>
     <String id="Refresh">Aktualisieren</String>
     <String id="Refreshed">Aktualisiert</String>
+    <String id="Case">PC-Gehäuse</String>
   </Strings>
 </Language>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Language name="Français" code="fr">
+<Language name="French" code="fr">
   <Strings>
     <String id="Loading system data...">Chargement des données système...</String>
     <String id="Active">Actif</String>

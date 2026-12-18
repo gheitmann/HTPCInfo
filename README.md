@@ -56,28 +56,24 @@ installation.
 
 The 50 `#HTPCInfo.Translation*` properties, the section names (Overview, Details,
 Gauges, Summary), the action menu entries, the footer and the status texts are
-available in **12 languages**: Danish, German, Greek, English, English (UK),
-English (US), Spanish, French, Hungarian, Italian, Dutch, Swedish.
+read from language files (`strings_xx.xml`, supplied by catavolt) in
+**8 languages**: German, English, English (UK), English (US), Spanish, French,
+Italian, Dutch.
 
-- The translations come from the 1.x language files (`strings_xx.xml`, supplied
-  by catavolt) as templates: every 2.x string was matched to its 1.x numeric id,
-  so the wording is identical to what the old plugin showed for that language.
 - The plugin picks the language from MediaPortal's own setting
-  (`MediaPortal.xml` -> `gui` / `language`), e.g. `German` -> `strings_de.xml`,
-  `English (US)` -> `strings_en-US.xml`. Without a matching file it falls back
-  to the current Windows UI culture and finally to English.
+  (`MediaPortal.xml` -> `gui` / `language`), which stores the display name of
+  the MediaPortal language (`German`, `English (United Kingdom)`,
+  `English (US)`, `French`, ...). The name is resolved to a code through the
+  MediaPortal language files (`language\strings_<code>.xml`, root attribute
+  `name`), then through the plugin files, then through a small name table.
+  A missing language falls back to English (`strings_en.xml`), never to the
+  Windows UI culture.
 - Language files are installed to
   `<MediaPortal data folder>\language\HTPCInfo\strings_<code>.xml`
   (e.g. `C:\ProgramData\Team MediaPortal\MediaPortal\language\HTPCInfo\`).
-  Without them the plugin shows its built-in German (on German Windows) or
-  English texts.
-- Coverage: all 64 strings are translated in all 12 languages (2.0.9). The 1.x
-  templates only had 60 matching ids and were complete for German/English/Spanish/
-  Danish/Hungarian, but their 500+ ids were empty for French, Italian, Dutch and
-  Swedish (15/60) and the Greek file had shifted ids; those gaps and four new 2.x
-  strings (Loading system data..., footer, Refresh, Refreshed) are filled by
-  `tools/htpcinfo_lang_overrides.py` (written for 2.0.9), and the Greek file was
-  rewritten because the old template entries did not match their labels.
+- Coverage: German, Spanish and Dutch have 66 strings, the other files 64; the
+  two extra keys (`TV devices`, `Case`) are not used by the plugin code. The
+  files were updated by catavolt for 2.0.13.
 - `tools/htpcinfo_lang_build.py` regenerates `Source/Language/strings_*.xml`
   from the `T("de", "en")` calls, the old templates (table `MAP_IDS`) and the
   override table (`tools/htpcinfo_lang_overrides.py`).

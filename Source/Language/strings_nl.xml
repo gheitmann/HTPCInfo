@@ -3,7 +3,7 @@
   <Strings>
     <String id="Loading system data...">Systeemgegevens laden...</String>
     <String id="Active">Actief</String>
-    <String id="Device">Apparaat</String>
+    <String id="Device">Apparaten</String>
     <String id="Display device">Grafische kaart</String>
     <String id="Drives">Stations</String>
     <String id="Drive">Station</String>
@@ -36,7 +36,7 @@
     <String id="Pointing device">Aanwijsapparaat</String>
     <String id="Processor">Processor</String>
     <String id="Cores">Processorkernen</String>
-    <String id="Processor usage">Processorgebruik</String>
+    <String id="Processor usage">Gebruik</String>
     <String id="Sensors">Sensoren</String>
     <String id="Fan">Ventilator</String>
     <String id="Temperature">Temperatuur</String>
@@ -65,5 +65,7 @@
     <String id="Create restore point">Herstelpunt maken</String>
     <String id="Refresh">Vernieuwen</String>
     <String id="Refreshed">Vernieuwd</String>
+    <String id="Case">Computerkast</String>
+    <String id="Connected">Verbonden</String>
   </Strings>
 </Language>
