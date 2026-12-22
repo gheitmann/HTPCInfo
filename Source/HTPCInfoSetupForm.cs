@@ -28,7 +28,7 @@ namespace HTPCInfo
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(520, 460);
+            ClientSize = new Size(520, 494);
 
             Label refreshLabel = new Label();
             refreshLabel.Text = "Refresh interval (seconds):";
@@ -157,15 +157,21 @@ namespace HTPCInfo
             hint.ForeColor = Color.DimGray;
             Controls.Add(hint);
 
+            Label sensorHint = new Label();
+            sensorHint.Text = "OpenHardwareMonitor and LibreHardwareMonitor up to 0.9.4 use the WinRing0 driver, which current Windows versions block as a vulnerable driver. Use LibreHardwareMonitor 0.9.5 or later with PawnIO and the provider LHM HTTP (data.json).";
+            sensorHint.SetBounds(16, 400, 480, 44);
+            sensorHint.ForeColor = Color.Firebrick;
+            Controls.Add(sensorHint);
+
             Button ok = new Button();
             ok.Text = "OK";
-            ok.SetBounds(312, 418, 90, 28);
+            ok.SetBounds(312, 452, 90, 28);
             ok.Click += delegate { Commit(); };
             Controls.Add(ok);
 
             Button cancel = new Button();
             cancel.Text = "Cancel";
-            cancel.SetBounds(408, 418, 90, 28);
+            cancel.SetBounds(408, 452, 90, 28);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
 

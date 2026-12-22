@@ -16,16 +16,12 @@ keep working.
 - **Network:** IPv4 address, external IP (cached for one hour), IPv6 state,
   workgroup/domain, server mode, sent/received traffic.
 - **Sensors:** CPU package and per-core temperatures, GPU/system/HDD
-  temperatures, fan speeds and voltages via OpenHardwareMonitor,
-  LibreHardwareMonitor (WMI namespace or its web server / `data.json`), ACPI
-  thermal zones and WMI probes. Missing sensors are reported as `n/a` instead
-  of invented values. The LibreHardwareMonitor web server is the only source
-  left for LHM 0.9.5 and later, because those versions no longer publish a WMI
-  namespace; set it to `LHM HTTP (data.json)` in the plugin settings and start
-  the "Remote Web Server" in LHM (default `http://localhost:8085/data.json`).
-  LHM reports every drive separately; the plugin collects all of them and
-  publishes the hottest one in `#HTPCInfo.SensorTemperatureHD0`, because the
-  skin has a single HDD field.
+  temperatures, fan speeds and voltages via LibreHardwareMonitor or
+  OpenHardwareMonitor, ACPI thermal zones and WMI probes. Missing sensors are
+  reported as `n/a` instead of invented values. LHM reports every drive
+  separately; the plugin collects all of them and publishes the hottest one in
+  `#HTPCInfo.SensorTemperatureHD0`, because the skin has a single HDD field.
+  Setup and driver requirements: see [Hardware sensors](#hardware-sensors).
 - **TV Server:** connection state, server name/IP, card count, card name/type/
   enabled/signal/recording/timeshifting/EPG state, and up to three streaming
   clients.
@@ -51,6 +47,46 @@ installation.
    `<MediaPortal>\skin\<skin>\HTPCInfo.xml`.
 4. Enable **HTPC Info** in the MediaPortal plugins list and open it from the
    home or plugins menu.
+
+## Hardware sensors
+
+HTPCInfo does not install or bundle a hardware monitor or a kernel driver. It
+reads the values that an already installed monitor exposes. The monitor has to
+be running while MediaPortal runs.
+
+### LibreHardwareMonitor (recommended)
+
+1. Install LibreHardwareMonitor 0.9.5 or later. From 0.9.5 the tool uses the
+   PawnIO driver instead of WinRing0 and no longer publishes a WMI namespace.
+2. PawnIO requires Windows 10 version 1809 (build 17763) or later. On older
+   Windows builds the PawnIO setup fails.
+3. In LibreHardwareMonitor enable **Options -> Remote Web Server** (default
+   `http://localhost:8085/data.json`).
+4. In the HTPCInfo settings enable **Read hardware sensors**, set the sensor
+   provider to `LHM HTTP (data.json)` and keep or adjust the URL.
+
+### OpenHardwareMonitor (not recommended)
+
+OpenHardwareMonitor 0.9.6 and LibreHardwareMonitor up to 0.9.4 use the WinRing0
+driver. Current Windows versions block WinRing0 as a vulnerable driver (BYOVD),
+so these monitors usually deliver no values and the driver is a security
+concern. The `OpenHardwareMonitor` provider and the `LibreHardwareMonitor` WMI
+provider are kept for existing setups only; the LHM WMI namespace exists only
+up to 0.9.4. Use LibreHardwareMonitor 0.9.5 or later with PawnIO and the
+`LHM HTTP (data.json)` provider instead.
+
+### Providers
+
+- `LHM HTTP (data.json)`: LibreHardwareMonitor 0.9.5 or later with the remote
+  web server enabled. Recommended.
+- `LibreHardwareMonitor`: WMI namespace `root\LibreHardwareMonitor`, LHM up to
+  0.9.4 only.
+- `OpenHardwareMonitor`: WMI namespace `root\OpenHardwareMonitor`,
+  OpenHardwareMonitor with WinRing0. Not recommended.
+- `ACPI/WMI`: ACPI thermal zones and Windows WMI probes, no driver required.
+- `Auto`: tries the LibreHardwareMonitor and OpenHardwareMonitor WMI
+  namespaces, then the LHM web server, then ACPI/WMI. The first source that
+  returns values wins.
 
 ## Languages
 
@@ -143,7 +179,8 @@ This is a clean-room implementation. It uses public Windows APIs (WMI,
 PerformanceCounter, NetworkInterface) and the MediaPortal TV Control assemblies.
 Sensors depend on the sensor provider that is actually running on the machine;
 if no provider exposes a value, the property is `n/a`. The plugin does not
-install or bundle SpeedFan, OpenHardwareMonitor or LibreHardwareMonitor.
+install or bundle SpeedFan, OpenHardwareMonitor, LibreHardwareMonitor or a
+kernel driver.
 
 ## Licence
 
