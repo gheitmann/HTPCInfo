@@ -10,6 +10,7 @@ using MediaPortal.GUI.Library;
 
 namespace HTPCInfo
 {
+    [PluginIcons("HTPCInfo.PluginIcon.png", "HTPCInfo.PluginIconDisabled.png")]
     public class HTPCInfoWindow : GUIWindow, ISetupForm
     {
         private const int WindowId = 7972;

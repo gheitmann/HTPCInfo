@@ -12,12 +12,14 @@ $commonUtils = Join-Path $MediaPortalPath "Common.Utils.dll"
 $dialogs = Join-Path $MediaPortalPath "plugins\Windows\Dialogs.dll"
 foreach ($file in @($core, $utils, $commonUtils, $dialogs)) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 if (-not (Test-Path $Output)) { New-Item -ItemType Directory -Path $Output | Out-Null }
-$version = "2.0.14"
+$version = "2.0.15"
 $dll = Join-Path $Output "HTPCInfo.dll"
 & $csc /nologo /target:library /platform:anycpu /optimize+ /warn:0 "/out:$dll" `
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" `
     /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     /reference:System.ServiceProcess.dll /reference:System.Management.dll /reference:System.Xml.dll `
+    "/resource:$root\Resources\PluginIcon.png,HTPCInfo.PluginIcon.png" `
+    "/resource:$root\Resources\PluginIconDisabled.png,HTPCInfo.PluginIconDisabled.png" `
     (Join-Path $source "HTPCInfoWindow.cs") `
     (Join-Path $source "SystemInfo.cs") `
     (Join-Path $source "SensorProvider.cs") `
