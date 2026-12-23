@@ -7,17 +7,13 @@ labels, images or progress controls.
 
 ## Installation strategy
 
-The MPE1 installs:
+The MPE1 installs polished files for Backdrop, Titan and Apollo, per-skin
+layouts for all 26 selectable MediaPortal 1.39 skins (scaled from the generic
+layout to the skin reference resolution), and a generic fallback via
+`GenericSkinFile` into every other installed skin. Stock files on DefaultWideHD,
+LCARS, PureVisionHD 1080 and PureVisionHD 1080 XMAS 2026 are protected with
+`NeverOverwrite`; aMPed imports `aMPed.settings.xml`.
 
-- polished files for **DefaultWideHD**, **Backdrop**, **Titan**, **Apollo** and
-- **PureVisionHD 1080** (including the XMAS variant)
-- a **generic fallback** via `GenericSkinFile` into every other installed skin,
-  skipped for the skins above
-- generic media assets into the fallback skins
-
-The fallback files are installed with `NeverOverwrite`, so skin-specific files
-always win. All included layouts use only `font10`, `font11`, `font12`,
-`font13`, `font14` and `font16`, which are present in all supported skins.
 
 ## Controls
 

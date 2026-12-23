@@ -1,5 +1,7 @@
 # HTPC Info for MediaPortal 1.39
 
+Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+
 A clean-room AnyCPU system dashboard for MediaPortal 1. It collects machine,
 operating-system, CPU, memory, drive, network, sensor and TV Server data and
 publishes the original `#HTPCInfo.*` properties, so existing HTPCInfo skins
