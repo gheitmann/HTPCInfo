@@ -1,6 +1,6 @@
 # HTPC Info for MediaPortal 1.39
 
-Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+Window layouts are maintained by the MediaPortal 1.39 skin projects; the plugin package ships no skin files.
 
 A clean-room AnyCPU system dashboard for MediaPortal 1. It collects machine,
 operating-system, CPU, memory, drive, network, sensor and TV Server data and
@@ -45,8 +45,8 @@ installation.
 1. Close MediaPortal.
 2. Copy `Plugins\Windows\HTPCInfo.dll` to
    `<MediaPortal>\plugins\windows\HTPCInfo.dll`.
-3. Copy the matching `Skins\<skin>\HTPCInfo.xml` to
-   `<MediaPortal>\skin\<skin>\HTPCInfo.xml`.
+3. Use a skin that provides `HTPCInfo.xml` (the maintained MediaPortal 1.39
+   skin packages do).
 4. Enable **HTPC Info** in the MediaPortal plugins list and open it from the
    home or plugins menu.
 
