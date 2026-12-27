@@ -187,3 +187,15 @@ kernel driver.
 ## Licence
 
 GNU GPL v3. See `LICENSE`.
+
+<!-- final-verification-screenshots -->
+## Screenshots
+
+Curated fullscreen screenshots from the MediaPortal 1.39 end-to-end verification (HTPCInfo, x64, 1920x1080, seeded test data):
+
+| Skin | View | Screenshot |
+| --- | --- | --- |
+| Apollo | Interaction state | ![HTPCInfo - Apollo - Interaction state](docs/screenshots/x64-Apollo-interact-02.png) |
+| Apollo | Main window | ![HTPCInfo - Apollo - Main window](docs/screenshots/x64-Apollo-main-01.png) |
+| Ares | Interaction state | ![HTPCInfo - Ares - Interaction state](docs/screenshots/x64-Ares-interact-02.png) |
+| Ares | Main window | ![HTPCInfo - Ares - Main window](docs/screenshots/x64-Ares-main-01.png) |
