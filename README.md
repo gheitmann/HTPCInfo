@@ -1,5 +1,13 @@
 # HTPC Info for MediaPortal 1.39
 
+## Original project
+
+- Original repository: https://www.team-mediaportal.com/extensions/plugins/system-utilities/htpcinfo
+- Original author(s): Alexander Gola (Micropolis)
+- Licence: No licence information was published in the original extension listing; all rights remain with the author.
+- This repository is an unofficial MediaPortal 1.39 port maintained by the
+  Mediaportal-Plugin-Team. All credit for the original work remains with its authors.
+
 Window layouts are maintained by the MediaPortal 1.39 skin projects; the plugin package ships no skin files.
 
 A clean-room AnyCPU system dashboard for MediaPortal 1. It collects machine,
